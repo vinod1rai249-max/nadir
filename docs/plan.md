@@ -297,4 +297,4 @@ Exactly as design section 6. Responsibilities: `config/` YAML + `settings.py` (t
 - FluNet India reuse terms: NOT yet verified (India has weeks through 2026-12-07 in the recorded CSV). Using FluNet with attribution; Vinod to confirm WHO terms before submission, else switch India to manual setting.
 - CDC cutoff values: pasted by Vinod Dec 20, 2026 from CDC state page (updated Dec 18, 2026); stored in configuration.yaml.
 - Registry for `build-and-push-docker-image.sh` (Docker Hub or GHCR): _(Vinod)_
-- Hindi wording reviewer and date: _(Task 16)_
+- Hindi wording reviewer and date: PENDING — Vinod to have a native speaker review hi.json (fever card, disclaimer first) before Dec 27; English is shown beneath Hindi on those screens.
