@@ -1,2 +1,41 @@
-# Filled in Task 8.
-guidance: {}
+# Precaution keys per activity and rating; wording in i18n paraphrases the linked page only.
+guidance:
+  errands:
+    go:
+      - {key: precaution.hand_hygiene, source_id: cdc_neutropenia}
+      - {key: precaution.off_peak, source_id: oncolink_neutropenia}
+    care:
+      - {key: precaution.off_peak, source_id: oncolink_neutropenia}
+      - {key: precaution.mask, source_id: cdc_neutropenia}
+      - {key: precaution.hand_hygiene, source_id: cdc_neutropenia}
+    avoid:
+      - {key: precaution.postpone_or_delegate, source_id: oncolink_neutropenia}
+      - {key: precaution.mask, source_id: cdc_neutropenia}
+      - {key: precaution.hand_hygiene, source_id: cdc_neutropenia}
+      - {key: precaution.call_team_questions, source_id: cdc_flu_cancer}
+  visits:
+    go:
+      - {key: precaution.visitors_sick, source_id: oncolink_neutropenia}
+      - {key: precaution.hand_hygiene, source_id: cdc_neutropenia}
+    care:
+      - {key: precaution.visitors_sick, source_id: oncolink_neutropenia}
+      - {key: precaution.mask, source_id: cdc_neutropenia}
+      - {key: precaution.hand_hygiene, source_id: cdc_neutropenia}
+    avoid:
+      - {key: precaution.postpone_or_delegate, source_id: oncolink_neutropenia}
+      - {key: precaution.visitors_sick, source_id: oncolink_neutropenia}
+      - {key: precaution.mask, source_id: cdc_neutropenia}
+      - {key: precaution.call_team_questions, source_id: cdc_flu_cancer}
+  travel:
+    go:
+      - {key: precaution.hand_hygiene, source_id: cdc_neutropenia}
+      - {key: precaution.avoid_crowds, source_id: oncolink_neutropenia}
+    care:
+      - {key: precaution.avoid_crowds, source_id: oncolink_neutropenia}
+      - {key: precaution.mask, source_id: cdc_neutropenia}
+      - {key: precaution.hand_hygiene, source_id: cdc_neutropenia}
+    avoid:
+      - {key: precaution.postpone_or_delegate, source_id: oncolink_neutropenia}
+      - {key: precaution.avoid_crowds, source_id: oncolink_neutropenia}
+      - {key: precaution.mask, source_id: cdc_neutropenia}
+      - {key: precaution.call_team_questions, source_id: cdc_flu_cancer}
