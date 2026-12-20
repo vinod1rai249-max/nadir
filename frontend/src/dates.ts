@@ -36,3 +36,6 @@ export function formatLong(iso: string, lang: Lang): string {
     weekday: "long", month: "long", day: "numeric", timeZone: "UTC",
   }).format(parse(iso));
 }
+
+/** Day of the month (1-31) for a YYYY-MM-DD string, without time-zone shifts. */
+export const dayOfMonth = (iso: string): number => Number(iso.slice(8, 10));

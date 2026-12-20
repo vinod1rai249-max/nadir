@@ -6,8 +6,8 @@ from datetime import date, timedelta
 from nadir_planner.data_sources.open_meteo import WeatherDay
 from nadir_planner.engine.guidance import precautions
 from nadir_planner.engine.nadir import LOOKAHEAD_DAYS, cycle_day, phase_for_day
-from nadir_planner.engine.risk import better_days, is_freezing, is_icy, rate_day
-from nadir_planner.schemas.plan import CommunityLevel, DayPlan, DayWeather
+from nadir_planner.engine.risk import better_days, exposure_points, is_freezing, is_icy, rate_day
+from nadir_planner.schemas.plan import CommunityLevel, DayPlan, DayWeather, Exposure
 
 
 def build_days(
@@ -36,6 +36,7 @@ def build_days(
         better = better_days(ratings_all, i, eng["better_day_radius"])
         days.append(DayPlan(
             date=d, cycle_day=cd, phase=phase, ratings=ratings, reasons=reasons,
+            exposure=Exposure(**exposure_points(phase, community, wx, cfg)),
             weather=DayWeather(temp_min_c=wx.temp_min_c, temp_max_c=wx.temp_max_c, precip_mm=wx.precip_mm,
                                freezing=is_freezing(wx), icy=is_icy(wx, cfg)) if wx else None,
             precautions={a: precautions(a, r, guidance) for a, r in ratings.items()} if guidance else {},

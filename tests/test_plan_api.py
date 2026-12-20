@@ -268,3 +268,25 @@ def test_geocoder_outage_is_503_not_location_not_found(tmp_path):
     c = TestClient(make_app(tmp_path, transport=down_transport(), snapshots=False))
     r = c.post("/api/v1/plan", json=body(location="Somewhere New"))
     assert r.status_code == 503 and r.json()["error"]["code"] == "location_service_unavailable"
+
+
+def test_days_include_an_exposure_breakdown(client):
+    j = client.post("/api/v1/plan", json=body()).json()
+    for d in j["days"]:
+        e = d["exposure"]
+        assert e["total"] == e["phase"] + e["community"] + e["icy"] and 0 <= e["total"] <= e["max"] == 5
+    assert j["days"][4]["exposure"]["phase"] == 2  # Dec 30 is a nadir day for Maria
+
+
+def test_response_includes_the_whole_cycle_phase_strip(client):
+    j = client.post("/api/v1/plan", json=body()).json()
+    cyc = j["cycle"]
+    assert cyc["length"] == 21 and len(cyc["phases"]) == 21
+    assert cyc["day"] == 6  # Dec 26 is day 6 of a cycle that began Dec 20
+    assert cyc["phases"][0] == "infusion" and cyc["phases"][10] == "nadir" and cyc["phases"][20] == "baseline"
+    assert cyc["phases"][7] == "lower"
+
+
+def test_cycle_strip_follows_a_care_team_override(client):
+    j = client.post("/api/v1/plan", json=body(nadir_override={"start_day": 6, "end_day": 8})).json()
+    assert [i for i, p in enumerate(j["cycle"]["phases"]) if p == "nadir"] == [6, 7, 8]

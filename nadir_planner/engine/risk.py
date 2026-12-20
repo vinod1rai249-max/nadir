@@ -20,6 +20,26 @@ def is_freezing(weather: WeatherDay | None) -> bool:
     return bool(weather and weather.temp_min_c <= 0)
 
 
+def _top_level(community: list[CommunityLevel]) -> CommunityLevel | None:
+    with_data = [c for c in community if c.level is not None]
+    return max(with_data, key=lambda c: c.level) if with_data else None
+
+
+def exposure_points(
+    phase: Phase, community: list[CommunityLevel], weather: WeatherDay | None, cfg: dict
+) -> dict[str, int]:
+    """Points behind a day's rating, split by factor. Used for the chart and the "why" shares."""
+    eng = cfg["engine"]
+    top = _top_level(community)
+    phase_pts = eng["phase_points"][phase]
+    comm_pts = eng["community_points"][top.level] if top else 0
+    icy_pts = eng["icy_points"] if is_icy(weather, cfg) else 0
+    return {
+        "phase": phase_pts, "community": comm_pts, "icy": icy_pts, "total": phase_pts + comm_pts + icy_pts,
+        "max": max(eng["phase_points"].values()) + max(eng["community_points"].values()) + eng["icy_points"],
+    }
+
+
 def rate_day(
     phase: Phase,
     cycle_day: int,

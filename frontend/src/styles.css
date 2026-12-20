@@ -1,7 +1,31 @@
 @import "tailwindcss";
 
-html { font-size: 18px; }
-body { background: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif; }
+/* Brand: bold yellow hero, black ink, white cards. Risk is never shown by yellow alone:
+   green / purple / red chips always carry an icon and a word. */
+@theme {
+  --color-brand: #f5c518;
+  --color-brand-soft: #fff1b3;
+  --color-ink: #0b0b0b;
+  --color-paper: #f6f5f0;
+  --color-mute: #4b4b46;
+  --color-go: #15803d;
+  --color-go-bg: #dcfce7;
+  --color-go-ink: #14532d;
+  --color-care: #6d28d9;
+  --color-care-bg: #ede9fe;
+  --color-care-ink: #3b0764;
+  --color-avoid: #b91c1c;
+  --color-avoid-bg: #fee2e2;
+  --color-avoid-ink: #7f1d1d;
+}
+
+html { font-size: 17px; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+}
 :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 a, button, select, input, [role="tab"] { min-height: 44px; }
 .btn-inline { min-height: 0; }
+.num { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 0.95; }

@@ -17,10 +17,10 @@ export function SourceLink({ id }: { id: string }) {
   const s = data?.find((x) => x.id === id);
   if (!s) return null;
   return s.url ? (
-    <a href={s.url} target="_blank" rel="noreferrer" className="btn-inline text-sm text-blue-800 underline">
+    <a href={s.url} target="_blank" rel="noreferrer" className="btn-inline text-sm text-ink underline">
       {t("day.source")}: {s.title}
     </a>
   ) : (
-    <span className="text-sm text-slate-700">{t("day.source")}: {s.title}</span>
+    <span className="text-sm text-mute">{t("day.source")}: {s.title}</span>
   );
 }

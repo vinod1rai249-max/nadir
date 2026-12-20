@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Button, Card } from "../components/ui";
 import { addDays, toIsoDate } from "../dates";
@@ -57,11 +57,11 @@ export default function Setup() {
     nav("/");
   };
 
-  const field = "mt-1 block w-full rounded-lg border border-slate-400 bg-white px-3 py-2";
-  const err = (m?: string) => (m ? <p role="alert" className="mt-1 text-red-800">{m}</p> : null);
+  const field = "mt-1 block w-full rounded-xl border-2 border-ink bg-white px-3 py-2";
+  const err = (m?: string) => (m ? <p role="alert" className="mt-1 text-avoid">{m}</p> : null);
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      <h1 className="text-2xl font-extrabold">{t("setup.title")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("settings.title")}: {t("setup.title")}</h1>
       <Card className="space-y-4">
         <label className="block font-semibold">{t("setup.regimen")}
           <select className={field} {...register("regimenId")}>
@@ -108,8 +108,16 @@ export default function Setup() {
           {err(errors.phone?.message)}
         </label>
       </Card>
-      <p className="text-slate-700">{t("setup.assumes_schedule")} {t("setup.saved_on_device")}</p>
+      <p className="text-mute">{t("setup.assumes_schedule")} {t("setup.saved_on_device")}</p>
       <Button type="submit">{t("setup.submit")}</Button>
+      <nav aria-label={t("settings.more")} className="space-y-2 pt-4">
+        <h2 className="font-extrabold">{t("settings.more")}</h2>
+        <ul className="flex flex-wrap gap-2">
+          {[["/sources", "nav.sources"], ["/print", "nav.print"], ["/fever", "fever.title"]].map(([to, key]) => (
+            <li key={to}><Link to={to} className="inline-flex items-center rounded-full border-2 border-ink bg-white px-5 font-bold">{t(key)}</Link></li>
+          ))}
+        </ul>
+      </nav>
     </form>
   );
 }

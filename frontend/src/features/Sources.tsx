@@ -14,7 +14,7 @@ export default function Sources() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">{t("sources.title")}</h1>
-      <Card className="border-blue-800">
+      <Card className="border-ink">
         <h2 className="font-bold">{t("disclaimer.title")}</h2>
         <p>{t("disclaimer.text")}</p>
         {translated && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
@@ -37,9 +37,9 @@ export default function Sources() {
         {src.data?.map((s) => (
           <li key={s.id}>
             <Card>
-              {s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="btn-inline font-semibold text-blue-800 underline">{s.title}</a> : <span className="font-semibold">{s.title}</span>}
+              {s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="btn-inline font-semibold text-ink underline">{s.title}</a> : <span className="font-semibold">{s.title}</span>}
               <p className="text-sm">{t("sources.used_for", { what: s.used_for })}</p>
-              <p className="text-sm text-slate-700">{t("sources.accessed", { date: s.accessed })}</p>
+              <p className="text-sm text-mute">{t("sources.accessed", { date: s.accessed })}</p>
             </Card>
           </li>
         ))}

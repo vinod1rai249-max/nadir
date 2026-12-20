@@ -67,18 +67,18 @@ export default function CaregiverView() {
   const day = plan.days.find((d) => d.date === selected);
   return (
     <div className="space-y-4">
-      <p className="rounded bg-blue-100 px-3 py-2 font-semibold text-blue-950">{banner} · {t("share.readonly")}</p>
+      <p className="rounded-2xl bg-brand-soft px-4 py-2 font-bold text-ink">{banner} · {t("share.readonly")}</p>
       <h1 className="text-2xl font-extrabold">{t("calendar.title")}</h1>
-      <Card className="border-blue-800">
+      <Card className="border-ink">
         <p className="font-bold">{w ? t("calendar.window", { start: formatDay(w.start_date, language), end: formatDay(w.end_date, language) }) : t("calendar.no_window")}</p>
       </Card>
-      {showStaleBanner(plan.notes, plan.community) && <p role="status" className="rounded bg-amber-100 p-2 text-amber-950">{t("state.stale_banner")}</p>}
+      {showStaleBanner(plan.notes, plan.community) && <p role="status" className="rounded-2xl bg-brand-soft p-3 font-semibold text-ink">{t("state.stale_banner")}</p>}
       <ul className="grid gap-2 sm:grid-cols-3">{plan.community.map((c) => <VirusChip key={c.virus} c={c} />)}</ul>
-      {plan.notes.map((n) => <p key={n} className="rounded bg-slate-100 p-2 text-sm">{t(`note.${n}`)}</p>)}
+      {plan.notes.map((n) => <p key={n} className="rounded-2xl bg-white p-3 text-sm">{t(`note.${n}`)}</p>)}
       <Tabs.Root value={activity} onValueChange={(v) => setActivity(v as Activity)}>
         <Tabs.List className="mb-2 flex gap-2" aria-label="Activity">
           {ACTIVITIES.map((a) => (
-            <Tabs.Trigger key={a} value={a} className="flex-1 rounded-lg border border-slate-400 bg-white px-3 py-2 font-semibold data-[state=active]:bg-blue-800 data-[state=active]:text-white">
+            <Tabs.Trigger key={a} value={a} className="flex-1 rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold data-[state=active]:bg-blue-800 data-[state=active]:text-white">
               {t(`activity.${a}`)}
             </Tabs.Trigger>
           ))}
@@ -100,7 +100,7 @@ export default function CaregiverView() {
         </Card>
       )}
       <Legend />
-      <Card className="border-blue-800">
+      <Card className="border-ink">
         <h2 className="font-bold">{t("disclaimer.title")}</h2>
         <p>{t("disclaimer.text")}</p>
         {translated && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}

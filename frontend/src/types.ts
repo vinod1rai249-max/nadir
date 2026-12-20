@@ -13,10 +13,15 @@ export interface CommunityLevel {
 
 export interface DayWeather { temp_min_c: number; temp_max_c: number; precip_mm: number; freezing: boolean; icy: boolean }
 
+export interface Exposure { phase: number; community: number; icy: number; total: number; max: number }
+
+export interface CycleStrip { length: number; day: number; phases: Phase[] }
+
 export interface DayPlan {
   date: string; cycle_day: number; phase: Phase; weather: DayWeather | null;
   ratings: Record<Activity, Rating>; reasons: Reason[]; better_day: Record<Activity, string | null>;
   precautions: Record<Activity, Reason[]>;
+  exposure: Exposure;
 }
 
 export interface FeedFreshness { fetched_at: string | null; from_cache: boolean; stale: boolean }
@@ -26,6 +31,7 @@ export interface PlanResponse {
   nadir_window: { start_date: string; end_date: string; source_id: string } | null;
   community: CommunityLevel[];
   days: DayPlan[];
+  cycle: CycleStrip;
   notes: string[];
   data_freshness: Record<string, FeedFreshness>;
   disclaimer: string;

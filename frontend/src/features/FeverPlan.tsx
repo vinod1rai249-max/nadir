@@ -12,8 +12,8 @@ export default function FeverPlan() {
   const tel = phone.replace(/[^\d+]/g, "");
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold text-red-800">{t("fever.title")}</h1>
-      <Card className="border-red-700">
+      <h1 className="text-2xl font-extrabold text-avoid">{t("fever.title")}</h1>
+      <Card className="border-4 border-avoid">
         <p className="text-lg font-bold">{t("fever.rule", { threshold })}</p>
         <p className="mt-2 text-xl font-extrabold">{t("fever.call_now")}</p>
         {translated && (

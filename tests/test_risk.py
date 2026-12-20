@@ -121,3 +121,27 @@ def test_every_guidance_rating_has_2_to_4_sourced_precautions(activity, rating):
     items = precautions(activity, rating, load_guidance())
     assert 2 <= len(items) <= 4
     assert all(i.key.startswith("precaution.") and i.source_id in SOURCES for i in items)
+
+
+# ---- exposure breakdown (drives the chart and the "why" shares; never changes ratings) ----
+from nadir_planner.engine.risk import exposure_points
+
+
+def test_exposure_breakdown_matches_the_rating_points():
+    e = exposure_points("nadir", [comm(3)], wx(-3, 2), CFG)
+    assert e == {"phase": 2, "community": 2, "icy": 1, "total": 5, "max": 5}
+    e = exposure_points("lower", [comm(2)], None, CFG)
+    assert e == {"phase": 1, "community": 1, "icy": 0, "total": 2, "max": 5}
+    assert exposure_points("infusion", [], None, CFG)["total"] == 0
+    assert exposure_points("baseline", [comm(None)], wx(5, 0), CFG)["total"] == 0
+
+
+@pytest.mark.parametrize("phase", ["baseline", "infusion", "lower", "nadir"])
+@pytest.mark.parametrize("level", [None, 0, 2, 4])
+def test_exposure_never_disagrees_with_ratings(phase, level):
+    c = [comm(level)] if level is not None else []
+    ratings, _ = rate_day(phase, 10, c, wx(-3, 2), CFG, "davis_doxorubicin")
+    e = exposure_points(phase, c, wx(-3, 2), CFG)
+    th = CFG["engine"]["thresholds"]["errands"]
+    expected = "avoid" if e["total"] >= th["avoid"] else "care" if e["total"] >= th["care"] else "go"
+    assert ratings["errands"] == expected  # errands use phase + community + icy, same as the total

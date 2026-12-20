@@ -37,6 +37,16 @@ class DayWeather(BaseModel):
     icy: bool
 
 
+class Exposure(BaseModel):
+    """Display score behind a rating: points per factor. Not a probability of infection."""
+
+    phase: int
+    community: int
+    icy: int
+    total: int
+    max: int
+
+
 class DayPlan(BaseModel):
     date: date
     cycle_day: int
@@ -46,6 +56,7 @@ class DayPlan(BaseModel):
     reasons: list[Reason]
     better_day: dict[Activity, date | None]
     precautions: dict[Activity, list[Reason]] = Field(default_factory=dict)
+    exposure: Exposure
 
 
 DISCLAIMER = (
@@ -78,11 +89,20 @@ class FeedFreshness(BaseModel):
     stale: bool
 
 
+class CycleStrip(BaseModel):
+    """Phase of every day of one cycle (day 0 = infusion), plus today's position."""
+
+    length: int
+    day: int
+    phases: list[Literal["infusion", "baseline", "lower", "nadir"]]
+
+
 class PlanResponse(BaseModel):
     location: LocationOut
     nadir_window: NadirWindow | None = None
     community: list[CommunityLevel]
     days: list[DayPlan]
+    cycle: CycleStrip
     notes: list[str] = Field(default_factory=list)
     data_freshness: dict[str, FeedFreshness]
     disclaimer: str = DISCLAIMER

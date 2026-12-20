@@ -54,3 +54,10 @@ def test_maria_better_days():
     for day, better in case["expected_better"].items():
         for act, want in better.items():
             assert days[day].better_day[act].isoformat() == want
+
+
+def test_maria_exposure_on_the_first_nadir_day():
+    case = next(c for c in CASES if c["id"].startswith("maria"))
+    days = {d.date.isoformat(): d for d in run(case)}
+    assert days["2026-12-30"].exposure.model_dump() == {"phase": 2, "community": 2, "icy": 0, "total": 4, "max": 5}
+    assert days["2026-12-26"].exposure.total == 2  # baseline day, community High

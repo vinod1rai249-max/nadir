@@ -25,3 +25,11 @@ describe("dates in more languages", () => {
     expect(formatDay("2026-12-30", "xx")).toBe("Dec 30");
   });
 });
+
+describe("dayOfMonth", () => {
+  it("reads the day without time-zone shifts", async () => {
+    const { dayOfMonth } = await import("./dates");
+    expect(dayOfMonth("2026-12-30")).toBe(30);
+    expect(dayOfMonth("2027-01-01")).toBe(1);
+  });
+});

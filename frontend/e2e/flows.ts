@@ -21,6 +21,11 @@ const MARIA_STATE = { regimenId: "ac", lastInfusion: "2026-12-20", cycleLength: 
 async function startMaria(page: Page) {
   await open(page);
   await page.getByRole("button", { name: /Try demo patient/ }).click();
+  await expect(page.getByText("Day 6 of 21")).toBeVisible();
+}
+
+async function goCalendar(page: Page) {
+  await page.getByRole("link", { name: "Calendar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
 }
 
@@ -44,7 +49,7 @@ export function registerFlows(label: string) {
       await expect(page.getByText("Likely lowest-immunity days: Dec 30 to Jan 3")).toBeVisible();
       await expect(page.getByText(/Showing data for Philadelphia, Pennsylvania/)).toBeVisible();
       await expect(page.getByText(/week ending Dec 12/).first()).toBeVisible();
-      await page.getByRole("link", { name: /Dec 30.*Errands/ }).click();
+      await page.getByRole("link", { name: /30.*Likely lowest/ }).click(); // a bar in the Today chart
       await expect(page.getByRole("heading", { name: /Wednesday, December 30|Wednesday, Dec/ })).toBeVisible();
       await expect(page.getByText("Day 10 of your cycle")).toBeVisible();
       await expect(page.getByText(/Likely lowest \(nadir\)/).first()).toBeVisible();
@@ -59,7 +64,7 @@ export function registerFlows(label: string) {
     test("Delhi demo is Hindi with Celsius first and English beneath the fever card", async ({ page }) => {
       await open(page);
       await page.getByRole("button", { name: /Try Delhi demo/ }).click();
-      await expect(page.getByRole("heading", { name: "आपके अगले 14 दिन" })).toBeVisible();
+      await expect(page.getByText("दिन 4 / 21")).toBeVisible();
       await expect(page.getByText(/फ़्लू/).first()).toBeVisible();
       await page.getByRole("link", { name: /मुझे बुखार है/ }).click();
       await expect(page.getByText(/38°C \(100\.4°F\)/).first()).toBeVisible();
@@ -68,7 +73,7 @@ export function registerFlows(label: string) {
 
     test("share link opens read-only in a fresh context; bad link shows a friendly error", async ({ page, browser }) => {
       await startMaria(page);
-      await page.getByRole("button", { name: /Share with caregiver/ }).click();
+      await page.getByRole("button", { name: "Share", exact: true }).click();
       await expect(page.getByText("Anyone with this link can see this plan.")).toBeVisible();
       const url = await page.getByRole("textbox").inputValue();
       expect(url).toContain("/app/shared#d=");
@@ -108,8 +113,11 @@ export function registerFlows(label: string) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check("welcome");
       await page.getByRole("button", { name: /Try demo patient/ }).click();
-      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
+      await expect(page.getByText("Day 6 of 21")).toBeVisible();
       await expect(page.getByText(/Showing data for/)).toBeVisible();
+      await check("today");
+      await page.getByRole("link", { name: "Calendar", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
       await check("calendar");
       await page.getByRole("link", { name: /Dec 30.*Errands/ }).click();
       await expect(page.getByRole("heading", { name: "Why" })).toBeVisible();
@@ -223,14 +231,58 @@ export function registerFlows(label: string) {
 
     test("no WCAG violations in Spanish on the calendar and fever screens", async ({ page }) => {
       await seedStore(page, { ...MARIA_STATE, language: "es" });
-      await open(page);
+      await open(page, "/app/calendar");
       await expect(page.getByRole("heading", { name: "Tus próximos 14 días" })).toBeVisible();
-      for (const where of ["/app/", "/app/fever"]) {
-        if (where !== "/app/") await page.goto(where);
+      for (const where of ["/app/calendar", "/app/", "/app/fever"]) {
+        if (where !== "/app/calendar") await page.goto(where);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
         expect(r.violations.map((v) => `${where}: ${v.id}`)).toEqual([]);
       }
+    });
+
+    test("Today: yellow hero, stat tiles, range tabs, labeled chart and nadir shading", async ({ page }) => {
+      await startMaria(page);
+      await expect(page.getByLabel("Your plan for today")).toContainText("Recovering");
+      await expect(page.getByText("Local virus level")).toBeVisible();
+      await expect(page.getByText("Tonight's low")).toBeVisible();
+      await expect(page.getByText("4of 4").or(page.getByText("of 4")).first()).toBeVisible();
+      await expect(page.getByText(/°F/).first()).toBeVisible();
+      const bars = page.locator('a[href^="/app/day/"]');
+      await expect(bars).toHaveCount(14);
+      await expect(bars.first().locator("svg")).toHaveCount(1); // every bar carries an icon, not colour alone
+      await page.getByRole("tab", { name: "7d" }).click();
+      await expect(bars).toHaveCount(7);
+      await page.getByRole("tab", { name: "14d" }).click();
+      await expect(bars).toHaveCount(14);
+      for (const w of ["Go", "Go with care", "Avoid if you can"]) await expect(page.getByRole("list", { name: "How to read this" }).getByText(w, { exact: true })).toBeVisible();
+      await expect(page.getByText("Nadir window")).toBeVisible();
+      await page.getByRole("tab", { name: "Cycle" }).click();
+      await expect(page.getByRole("img", { name: /Typical phase of each day of your 21-day cycle/ })).toBeVisible();
+      await expect(page.getByText("Typical lowest days: cycle day 10 to 14. Today is day 6.")).toBeVisible();
+    });
+
+    test("bottom navigation: Today, Calendar, Share, Settings", async ({ page }) => {
+      await startMaria(page);
+      const nav = page.getByRole("navigation", { name: "Main navigation" });
+      await expect(nav.getByText(/^(Today|Calendar|Share|Settings)$/)).toHaveCount(4);
+      await nav.getByRole("link", { name: "Settings" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Settings");
+      await nav.getByRole("link", { name: "Calendar" }).click();
+      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
+      await nav.getByRole("link", { name: "Today" }).click();
+      await expect(page.getByText("Day 6 of 21")).toBeVisible();
+    });
+
+    test("day detail: exposure curve and why cards with percentages that add up", async ({ page }) => {
+      await startMaria(page);
+      await page.getByRole("link", { name: /30.*Likely lowest/ }).click();
+      await expect(page.getByRole("heading", { name: "Exposure curve" })).toBeVisible();
+      await expect(page.locator("section[aria-labelledby=why-h]").getByText("Score 4 of 5")).toBeVisible();
+      const pcts = await page.locator("#why-h ~ ul .num").allInnerTexts();
+      const nums = pcts.map((x) => parseInt(x, 10));
+      expect(nums.length).toBeGreaterThanOrEqual(2);
+      expect(nums.reduce((a, b) => a + b, 0)).toBe(100); // phase 2 + community 2 of 4 = 50% + 50%
     });
 
     test("keyboard-only core flow", async ({ page }) => {
@@ -238,8 +290,8 @@ export function registerFlows(label: string) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); // wait for the first render
       await tabTo(page, (l) => l.startsWith("Try demo patient"));
       await page.keyboard.press("Enter");
-      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
-      await tabTo(page, (l) => /Dec 30.*Errands/.test(l));
+      await expect(page.getByText("Day 6 of 21")).toBeVisible();
+      await tabTo(page, (l) => /30.*Likely lowest/.test(l));
       await page.keyboard.press("Enter");
       await expect(page.getByRole("heading", { name: "Why" })).toBeVisible();
       await tabTo(page, (l) => l.includes("I have a fever"));

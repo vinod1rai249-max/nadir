@@ -9,9 +9,16 @@ from nadir_planner.api.models.request_models import PlanRequest
 from nadir_planner.config.settings import Regimen, load_guidance
 from nadir_planner.engine.calendar import build_days
 from nadir_planner.engine.community import apply_manual, us_levels, who_level
-from nadir_planner.engine.nadir import WindowDoesNotFit, nadir_window_dates, resolve_window
+from nadir_planner.engine.nadir import (
+    WindowDoesNotFit,
+    cycle_day,
+    nadir_window_dates,
+    phase_for_day,
+    resolve_window,
+)
 from nadir_planner.schemas.plan import (
     CommunityLevel,
+    CycleStrip,
     FeedFreshness,
     LocationOut,
     NadirWindow,
@@ -89,6 +96,12 @@ class PlanService:
             location=LocationOut(**loc.model_dump()),
             nadir_window=NadirWindow(start_date=dates[0], end_date=dates[1], source_id=source_id) if dates else None,
             community=community, days=days, notes=notes, data_freshness=freshness,
+            cycle=CycleStrip(
+                length=req.cycle_length_days,
+                day=cycle_day(req.last_infusion, req.start_date, req.cycle_length_days),
+                phases=[phase_for_day(d, window, req.cycle_length_days, self.cfg["engine"]["shoulder_days"])
+                        for d in range(req.cycle_length_days)],
+            ),
         )
 
 
