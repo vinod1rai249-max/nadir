@@ -17,7 +17,7 @@
   "common.exit_demo": "Leave demo",
   "disclaimer.title": "Please read",
   "disclaimer.text": "Nadir is a planning and education tool. It is not medical advice and does not diagnose, treat or predict your blood counts. Low-immunity days are estimated from typical patterns and may differ for you. Always follow your oncology care team's instructions. If you have a temperature of 100.4°F (38°C) or higher, or feel unwell, call your care team right away. In an emergency, call your local emergency number.",
-  "welcome.title": "Which days are safer this cycle?",
+  "welcome.title": "Which days look lower-risk this cycle?",
   "welcome.body": "Nadir turns your chemo schedule, your city's flu, COVID and RSV levels, and the weather into a dated 14-day plan for errands, visits and travel.",
   "welcome.understand": "I understand",
   "welcome.demo_maria": "Try demo patient (Maria, Philadelphia)",

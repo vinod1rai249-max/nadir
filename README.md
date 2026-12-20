@@ -98,9 +98,9 @@ See the section below, updated at each checkpoint with the commands actually run
 | --- | --- | --- |
 | Python tests | `uv run pytest -q` | 172 passed |
 | Lint | `uv run ruff check .` | clean |
-| Frontend unit tests | `cd frontend && npm test` | 32 passed |
+| Frontend unit tests | `cd frontend && npm test` | 34 passed |
 | Frontend typecheck and build | `cd frontend && npm run build` | clean |
-| Browser tests | `cd frontend && npx playwright test` | desktop 5/5, mobile 5/5 |
+| Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npx playwright test` | 12 passed (6 desktop, 6 mobile) |
 | Container contents | clean venv from `requirements.txt` + `nadir_planner/` + `frontend/dist`, run with uvicorn | `/api/v1/health` ok, `/app/` 200 |
 | Docker image build | `docker build -t nadir .` | **not run**: the Docker daemon was not running on the build machine |
 | Live feeds | plan request for ZIP 19104 against CDC and Open-Meteo | returned real levels (week ending Dec 12) |

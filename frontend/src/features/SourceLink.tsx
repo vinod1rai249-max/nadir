@@ -6,6 +6,11 @@ export function useSources() {
   return useQuery({ queryKey: ["sources"], queryFn: api.sources, staleTime: Infinity });
 }
 
+export function SourceName({ id }: { id: string }) {
+  const { data } = useSources();
+  return <>{data?.find((x) => x.id === id)?.title ?? id}</>;
+}
+
 export function SourceLink({ id }: { id: string }) {
   const t = useT();
   const { data } = useSources();

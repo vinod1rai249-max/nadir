@@ -14,11 +14,10 @@ export function DayCell({ day, activity, isEvent, onSelect, selected }: {
 }) {
   const t = useT();
   const lang = useCycleStore((s) => s.language);
-  const label = `${formatDay(day.date, lang)}, ${t(`activity.${activity}`)}: ${t(`rating.${day.ratings[activity]}`)}, ${t(`phase.${day.phase}`)}`;
   const cls = `flex min-h-28 w-full flex-col gap-1 rounded-lg border p-2 text-left text-sm ${PHASE_BG[day.phase]} ${selected ? "border-blue-800 ring-2 ring-blue-800" : "border-slate-300"}`;
   const Wrapper = (p: { children: React.ReactNode }) => onSelect
-    ? <button type="button" aria-label={label} aria-pressed={selected} onClick={() => onSelect(day.date)} className={cls}>{p.children}</button>
-    : <Link to={`/day/${day.date}`} aria-label={label} className={cls}>{p.children}</Link>;
+    ? <button type="button" aria-pressed={selected} onClick={() => onSelect(day.date)} className={cls}>{p.children}</button>
+    : <Link to={`/day/${day.date}`} className={cls}>{p.children}</Link>;
   return (
     <Wrapper>
       <span className="flex items-center justify-between font-semibold">
@@ -26,6 +25,7 @@ export function DayCell({ day, activity, isEvent, onSelect, selected }: {
         {day.weather?.icy && <Snowflake aria-label={t("calendar.icy")} size={16} />}
         {isEvent && <Star aria-label={t("calendar.event", { title: t("calendar.event_party") })} size={16} className="text-blue-800" />}
       </span>
+      <span className="sr-only"> {t(`activity.${activity}`)}: </span>
       <RatingBadge rating={day.ratings[activity]} />
       <span className="text-xs text-slate-700">{t(`phase.${day.phase}`)}</span>
       <span aria-hidden className="mt-auto flex gap-1">

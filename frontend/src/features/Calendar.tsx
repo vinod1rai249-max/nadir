@@ -13,6 +13,7 @@ import { useCycleStore } from "../stores/cycle";
 import type { Activity, CommunityLevel } from "../types";
 import { ApiError } from "../types";
 import { usePlan } from "../usePlan";
+import { SourceName } from "./SourceLink";
 import { hasManualFlu, needsManualFlu, showStaleBanner } from "./states";
 
 const ACTIVITIES: Activity[] = ["errands", "visits", "travel"];
@@ -30,6 +31,7 @@ function VirusChip({ c }: { c: CommunityLevel }) {
         {c.site_count !== null && ` · ${t("calendar.sites", { n: c.site_count })}`}
         {c.virus === "flu" && !c.set_by_user && ` · ${t("calendar.national_note")}`}
       </p>
+      <p className="text-xs text-slate-700"><SourceName id={c.source_id} />{c.stale && c.level !== null && ` · ${t("sources.stale")}`}</p>
     </li>
   );
 }
@@ -70,6 +72,7 @@ export default function Calendar() {
           {w ? t("calendar.window", { start: formatDay(w.start_date, lang), end: formatDay(w.end_date, lang) }) : t("calendar.no_window")}
         </p>
         <p className="text-sm text-slate-700">{t("calendar.phase_note")}</p>
+        {w && <p className="text-sm text-slate-700">{t("calendar.window_source", { source: "" })}<SourceName id={w.source_id} /></p>}
       </Card>
       <section aria-labelledby="virus-h">
         <h2 id="virus-h" className="mb-2 font-bold">{t("calendar.viruses")}</h2>

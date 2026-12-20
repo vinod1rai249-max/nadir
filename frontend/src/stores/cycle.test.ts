@@ -67,3 +67,22 @@ describe("cycle store", () => {
     expect(useCycleStore.getState().acknowledged).toBe(true);
   });
 });
+
+describe("setup defaults", () => {
+  it("while in a demo, Setup is prefilled from the saved real cycle, or blank", async () => {
+    const { editableFields } = await import("./cycle");
+    useCycleStore.getState().setCycle({ regimenId: "paclitaxel", lastInfusion: "2026-12-10", location: "Boston", phone: "555" });
+    useCycleStore.getState().loadDemo("maria", today);
+    expect(editableFields(useCycleStore.getState()).location).toBe("Boston");
+    expect(editableFields(useCycleStore.getState()).phone).toBe("555");
+    useCycleStore.getState().reset();
+    useCycleStore.getState().loadDemo("delhi", today);
+    expect(editableFields(useCycleStore.getState()).lastInfusion).toBe("");
+    expect(editableFields(useCycleStore.getState()).location).toBe("");
+  });
+  it("outside a demo it returns the current fields", async () => {
+    const { editableFields } = await import("./cycle");
+    useCycleStore.getState().setCycle({ lastInfusion: "2026-12-20", location: "19104" });
+    expect(editableFields(useCycleStore.getState()).location).toBe("19104");
+  });
+});

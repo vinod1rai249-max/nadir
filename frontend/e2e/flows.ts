@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const PINNED = new Date("2026-12-26T10:00:00-05:00");
@@ -19,7 +20,7 @@ async function tabTo(page: Page, matches: (label: string) => boolean, max = 60) 
     await page.keyboard.press("Tab");
     const label = await page.evaluate(() => {
       const e = document.activeElement as HTMLElement | null;
-      return e ? (e.getAttribute("aria-label") ?? e.textContent ?? "").trim() : "";
+      return e && ["A", "BUTTON", "INPUT", "SELECT"].includes(e.tagName) ? (e.getAttribute("aria-label") ?? e.textContent ?? "").trim() : "";
     });
     if (matches(label)) return;
   }
@@ -33,7 +34,7 @@ export function registerFlows(label: string) {
       await expect(page.getByText("Likely lowest-immunity days: Dec 30 to Jan 3")).toBeVisible();
       await expect(page.getByText(/Showing data for Philadelphia, Pennsylvania/)).toBeVisible();
       await expect(page.getByText(/week ending Dec 12/).first()).toBeVisible();
-      await page.getByRole("link", { name: /^Dec 30, Errands/ }).click();
+      await page.getByRole("link", { name: /Dec 30.*Errands/ }).click();
       await expect(page.getByRole("heading", { name: /Wednesday, December 30|Wednesday, Dec/ })).toBeVisible();
       await expect(page.getByText("Day 10 of your cycle")).toBeVisible();
       await expect(page.getByText(/Likely lowest \(nadir\)/).first()).toBeVisible();
@@ -69,7 +70,7 @@ export function registerFlows(label: string) {
       await expect(other.getByText(/Shared by Maria, updated Dec 26/)).toBeVisible();
       await expect(other.getByText("Read-only view")).toBeVisible();
       await expect(other.getByRole("link", { name: "My cycle" })).toHaveCount(0);
-      await other.getByRole("button", { name: /^Dec 30, Errands/ }).click();
+      await other.getByRole("button", { name: /Dec 30.*Errands/ }).click();
       await expect(other.getByRole("heading", { name: "Why" })).toBeVisible();
       await other.goto("/app/shared#d=garbage!!");
       await expect(other.getByRole("alert")).toContainText("damaged or incomplete");
@@ -86,12 +87,40 @@ export function registerFlows(label: string) {
       expect(pages.length).toBe(1);
     });
 
+    test("no WCAG A/AA violations and no horizontal scroll on core screens", async ({ page }) => {
+      await open(page);
+      const check = async (name: string) => {
+        const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(r.violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `${name} horizontal overflow`).toBeLessThanOrEqual(0);
+      };
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await check("welcome");
+      await page.getByRole("button", { name: /Try demo patient/ }).click();
+      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
+      await expect(page.getByText(/Showing data for/)).toBeVisible();
+      await check("calendar");
+      await page.getByRole("link", { name: /Dec 30.*Errands/ }).click();
+      await expect(page.getByRole("heading", { name: "Why" })).toBeVisible();
+      await expect(page.getByText(/Source:/).first()).toBeVisible();
+      await check("day");
+      await page.goto("/app/fever");
+      await check("fever");
+      await page.goto("/app/sources");
+      await expect(page.getByText(/Used for/).first()).toBeVisible();
+      await check("sources");
+      await page.goto("/app/setup");
+      await check("setup");
+    });
+
     test("keyboard-only core flow", async ({ page }) => {
       await open(page);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); // wait for the first render
       await tabTo(page, (l) => l.startsWith("Try demo patient"));
       await page.keyboard.press("Enter");
       await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
-      await tabTo(page, (l) => l.startsWith("Dec 30, Errands"));
+      await tabTo(page, (l) => /Dec 30.*Errands/.test(l));
       await page.keyboard.press("Enter");
       await expect(page.getByRole("heading", { name: "Why" })).toBeVisible();
       await tabTo(page, (l) => l.includes("I have a fever"));

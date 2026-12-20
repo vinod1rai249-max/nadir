@@ -83,3 +83,12 @@ export const useCycleStore = create<CycleState & Actions>()(
 );
 
 export const hasCycle = (s: CycleState) => s.lastInfusion !== "";
+
+export type EditableFields = CycleFields & { firstName: string; phone: string };
+
+/** What Setup should prefill: during a demo never show demo data as if it were the person's own. */
+export function editableFields(s: CycleState): EditableFields {
+  if (s.demo === null) return s;
+  const base = s.saved ?? { ...emptyCycle, firstName: "", phone: "" };
+  return base;
+}

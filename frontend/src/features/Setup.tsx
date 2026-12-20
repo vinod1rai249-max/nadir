@@ -6,7 +6,7 @@ import { z } from "zod";
 import { Button, Card } from "../components/ui";
 import { addDays, toIsoDate } from "../dates";
 import { useT } from "../i18n/i18n";
-import { useCycleStore } from "../stores/cycle";
+import { editableFields, useCycleStore } from "../stores/cycle";
 
 const REGIMENS = ["ac", "docetaxel", "paclitaxel", "other"];
 
@@ -15,7 +15,8 @@ export default function Setup() {
   const nav = useNavigate();
   const s = useCycleStore();
   const today = toIsoDate(new Date());
-  const [showOverride, setShowOverride] = useState(s.overrideStart !== null);
+  const init = editableFields(s);
+  const [showOverride, setShowOverride] = useState(init.overrideStart !== null);
 
   const schema = useMemo(() => z.object({
     regimenId: z.string().min(1, t("setup.err_required")),
@@ -41,8 +42,8 @@ export default function Setup() {
   const { register, handleSubmit, formState: { errors } } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: {
-      regimenId: s.regimenId, lastInfusion: s.lastInfusion, cycleLength: s.cycleLength, location: s.location,
-      overrideStart: s.overrideStart, overrideEnd: s.overrideEnd, gcsf: s.gcsf, firstName: s.firstName, phone: s.phone,
+      regimenId: init.regimenId, lastInfusion: init.lastInfusion, cycleLength: init.cycleLength, location: init.location,
+      overrideStart: init.overrideStart, overrideEnd: init.overrideEnd, gcsf: init.gcsf, firstName: init.firstName, phone: init.phone,
     },
   });
 
