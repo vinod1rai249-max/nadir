@@ -1,21 +1,107 @@
 # Nadir: Winter Immunity Planner for Chemo Patients
 
-Nadir predicts your low-immunity days after chemo, overlays local flu season and cold weather, and shows which days are safe for errands, visits and travel this winter.
+Nadir estimates the days of a chemo cycle when immunity is typically lowest, overlays local flu, COVID and RSV activity plus cold weather, and shows which days look lower-risk for errands, visits and travel. Every rating comes with the two to four facts behind it, each with its source and date.
 
 Entry for the CodeTheCure Winter Hackathon (Devpost), category Patient Experience & Support. Submission deadline: Jan 6, 2027, 10:30 IST.
 
-> Nadir is a planning and education aid, not a diagnostic or dosing tool. Fever always routes to the patient's care team.
+> Nadir is a planning and education tool. It is not medical advice and does not diagnose, treat or predict your blood counts. Low-immunity days are estimated from typical patterns and may differ for you. Always follow your oncology care team's instructions. If you have a temperature of 100.4°F (38°C) or higher, or feel unwell, call your care team right away. In an emergency, call your local emergency number.
 
-## Start here
+- Design: [docs/design.md](docs/design.md) (wins for build details). Blueprint with the clinical evidence and judging strategy: [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Implementation plan: [docs/plan.md](docs/plan.md).
+- Problem brief and blueprint PDF: [project-problem-statement/](project-problem-statement/).
 
-- **[docs/BLUEPRINT.md](docs/BLUEPRINT.md)**: the full build blueprint (MVP scope, stack, data feeds, architecture, repo layout, day-by-day plan, judging strategy, demo storyboard, risks).
-- **[project-problem-statement/](project-problem-statement/)**: the problem brief and a PDF of the blueprint (includes the architecture diagram).
-- Living source of the blueprint: https://claude.ai/artifact/EgULoRbSUAueQoSA7F1Dzf
+## What it does
 
-## Status
+1. Enter your regimen, last infusion date, cycle length and city or ZIP. No account; the cycle is saved only in your browser.
+2. See 14 days with a rating per activity (Go, Go with care, Avoid if you can), the likely low-immunity window, and three virus chips with the week they cover.
+3. Tap a day for the "Why" list (facts with sources), precautions linked to OncoLink and CDC pages, and a better day nearby.
+4. A fever plan is always one tap away (100.4°F / 38°C, call your care team now, saved after-hours number).
+5. Share a read-only caregiver link, print a one-page plan for the oncology visit, switch between English and Hindi. A Philadelphia demo patient and a Delhi demo (Hindi) are one click from the welcome screen.
 
-Planning only. No application code yet. The target layout is in the blueprint under "Data model, architecture and repo structure".
+## Architecture
 
-Milestones: core loop working Dec 26, feature freeze Dec 31, submit Jan 5.
+```mermaid
+flowchart LR
+  B["Browser (React)<br/>cycle in localStorage<br/>share link in URL #"] -- "POST /api/v1/plan" --> R["FastAPI routes/v1"]
+  R --> S["services/plan_service"]
+  S --> D["data_sources/* (httpx + JSON cache + snapshots)"]
+  S --> E["engine/* (pure, no I/O)"]
+  D --> C["CDC wastewater (US states)"]
+  D --> W["WHO FluNet (other countries)"]
+  D --> M["Open-Meteo forecast + geocoding"]
+  E --> S
+  S -- "14 DayPlans" --> B
+```
 
-This README will grow the reference-repo sections (Architecture, Local setup, Docker, Tests, Security and limitations, Verification status) as the code lands.
+The browser sends the cycle with every request; the server never stores or logs it (only path, status and duration are logged). The engine has no I/O. Feeds fall back in this order: fresh cache, live fetch, stale cache, bundled snapshot (Philadelphia and Delhi), then "No recent data".
+
+Rating rule (all numbers in `nadir_planner/config/configuration.yaml`): points = phase (lower 1, nadir 2) + community level (Moderate 1, High or Very High 2) + 1 for an icy day (errands and travel only). Errands: Care at 2, Avoid at 4. Visits: Care 2, Avoid 3. Travel: Care 1, Avoid 2. A G-CSF shot adds a note only and never changes a rating.
+
+## Local setup
+
+Requirements: [uv](https://docs.astral.sh/uv/) (manages Python 3.11) and Node 22+.
+
+```bash
+uv sync
+cd frontend && npm install && npm run build && cd ..   # frontend/dist is also committed
+uv run python main.py                                  # http://127.0.0.1:8000/app/
+```
+
+Frontend dev server with API proxy: `cd frontend && npm run dev` (run `uv run python main.py` in another terminal).
+
+## Data sources
+
+| Feed | Used for | Cache |
+| --- | --- | --- |
+| [CDC wastewater viral activity, atcp-73re](https://catalog.data.gov/dataset/cdc-wastewater-viral-activity-level-for-sars-cov-2-influenza-a-and-rsv) | US state COVID, flu A, RSV levels (state median mapped with CDC's published cutoffs) | 6 h |
+| [WHO FluNet](https://www.who.int/toolkits/flunet) | Flu outside the US: weekly % positive vs the country's own previous 52 weeks | 12 h |
+| [Open-Meteo](https://open-meteo.com/en/docs) | Geocoding (city or ZIP) and a 16-day forecast | 30 d / 1 h |
+
+Regimen timing (AC days 10-14, docetaxel 5-10, paclitaxel 9-13, other 7-12) comes from the sources listed in `nadir_planner/config/configuration.yaml` and on the in-app Sources screen. The window is a display rule, not a clinical claim, and a care-team override always wins. Recorded feed responses used by the tests are in `tests/fixtures/`; `scripts/record_fixtures.py` re-records them and `scripts/build_snapshots.py` rebuilds the bundled snapshots.
+
+## Docker
+
+```bash
+docker build -t nadir .
+docker run --rm -p 8000:8000 nadir       # http://localhost:8000/app/
+```
+
+`./build-and-push-docker-image.sh [--push]` builds (and optionally pushes) the image; set `IMAGE=` to choose the registry tag.
+
+## Render deployment
+
+Create a Render free web service from the GitHub repo using the Dockerfile (no build command needed; Render passes `$PORT`). The free tier sleeps after 15 minutes and takes about a minute to wake, and its disk is wiped on restart, which is why bundled snapshots exist. Open the URL a few minutes before anyone needs it. Fallback: the `docker run` command above.
+
+## Tests
+
+```bash
+uv run ruff check . && uv run pytest -q          # engine, data sources, API, golden scenarios
+cd frontend && npm test                          # vitest: store, share link, i18n, formats
+cd frontend && npx playwright install chromium && npx playwright test   # desktop + mobile, offline fixture server
+```
+
+No test touches the network or the real clock. Playwright starts `tests/nadir_server.py` (the real app with fixture feeds, server clock pinned to 2026-12-26) and pins the browser clock to the same day.
+
+## Security and limitations
+
+- No accounts, no database, no server-side storage of patient data. The cycle lives in the browser; share links carry it in the URL fragment (never sent to the server) and never include the phone number. Anyone with a share link can see that plan.
+- Not medical advice: no lab values, ANC prediction, dosing or G-CSF advice. Ratings use "typical pattern" wording and fever always routes to the care team.
+- Wastewater data is weekly and lags; FluNet is national and lab-based, so it is less precise than CDC state data. Data older than 21 days counts as missing and is shown as "No recent data".
+- Future infusions are assumed to stay on schedule. Windows that do not fit the chosen cycle length (for example paclitaxel on a 7-day cycle) ask the person to enter their care team's days.
+- Hindi text still needs native-speaker review (English is shown beneath Hindi on the fever card and disclaimer).
+- Render's free tier cold-starts in about a minute.
+
+## Verification status
+
+See the section below, updated at each checkpoint with the commands actually run.
+
+| Check | Command | Result (Dec 20, 2026, Windows 11) |
+| --- | --- | --- |
+| Python tests | `uv run pytest -q` | 172 passed |
+| Lint | `uv run ruff check .` | clean |
+| Frontend unit tests | `cd frontend && npm test` | 32 passed |
+| Frontend typecheck and build | `cd frontend && npm run build` | clean |
+| Browser tests | `cd frontend && npx playwright test` | desktop 5/5, mobile 5/5 |
+| Container contents | clean venv from `requirements.txt` + `nadir_planner/` + `frontend/dist`, run with uvicorn | `/api/v1/health` ok, `/app/` 200 |
+| Docker image build | `docker build -t nadir .` | **not run**: the Docker daemon was not running on the build machine |
+| Live feeds | plan request for ZIP 19104 against CDC and Open-Meteo | returned real levels (week ending Dec 12) |
+| Render deployment | not done yet | pending approval |
