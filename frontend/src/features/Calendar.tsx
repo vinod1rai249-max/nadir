@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { DayCell } from "../components/DayCell";
 import { ManualFlu } from "../components/ManualFlu";
+import { VirusChip } from "../components/VirusChip";
 import { Legend } from "../components/Legend";
 import { ShareDialog } from "../components/ShareDialog";
 import { Button, Card, Spinner } from "../components/ui";
@@ -10,31 +11,13 @@ import { formatDay } from "../dates";
 import { errorKeyFor, isRetryable, unitsForCountry } from "../format";
 import { useT } from "../i18n/i18n";
 import { useCycleStore } from "../stores/cycle";
-import type { Activity, CommunityLevel } from "../types";
+import type { Activity } from "../types";
 import { ApiError } from "../types";
 import { usePlan } from "../usePlan";
 import { SourceName } from "./SourceLink";
 import { hasManualFlu, needsManualFlu, showStaleBanner } from "./states";
 
 const ACTIVITIES: Activity[] = ["errands", "visits", "travel"];
-
-function VirusChip({ c }: { c: CommunityLevel }) {
-  const t = useT();
-  const lang = useCycleStore((s) => s.language);
-  return (
-    <li className="rounded-lg border border-slate-300 bg-white p-3">
-      <p className="font-bold">{t(`virus.${c.virus}`)}: {t(c.level === null ? "level.no_data" : c.label_key)}</p>
-      <p className="text-sm text-slate-700">
-        {c.region}
-        {c.week_end && ` · ${t("calendar.week_ending", { date: formatDay(c.week_end, lang) })}`}
-        {c.set_by_user && ` · ${t("calendar.set_by_you")}`}
-        {c.site_count !== null && ` · ${t("calendar.sites", { n: c.site_count })}`}
-        {c.virus === "flu" && !c.set_by_user && ` · ${t("calendar.national_note")}`}
-      </p>
-      <p className="text-xs text-slate-700"><SourceName id={c.source_id} />{c.stale && c.level !== null && ` · ${t("sources.stale")}`}</p>
-    </li>
-  );
-}
 
 export default function Calendar() {
   const t = useT();
@@ -50,7 +33,7 @@ export default function Calendar() {
     return (
       <Card className="space-y-3">
         <h1 className="text-xl font-bold">{t("state.error_title")}</h1>
-        <p role="alert">{t(errorKeyFor(code), { n: cycleLength })}</p>
+        <p role="alert">{t(errorKeyFor(code, false), { n: cycleLength })}</p>
         <div className="flex gap-2">
           {isRetryable(code) && <Button onClick={() => q.refetch()}>{t("common.retry")}</Button>}
           <Link to="/setup" className="inline-flex items-center rounded-lg border border-slate-400 bg-white px-4 font-semibold">{t("nav.setup")}</Link>

@@ -2,16 +2,18 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { DayCell } from "../components/DayCell";
+import { VirusChip } from "../components/VirusChip";
 import { Legend } from "../components/Legend";
-import { Card, RatingBadge, Spinner } from "../components/ui";
-import { formatDay, formatLong } from "../dates";
-import { errorKeyFor, renderReason, unitsForCountry } from "../format";
+import { Button, Card, RatingBadge, Spinner } from "../components/ui";
+import { formatDay, formatLong, toIsoDate } from "../dates";
+import { caregiverErrorKey, caregiverStartDate, renderReason, unitsForCountry } from "../format";
 import { useT } from "../i18n/i18n";
 import { useCycleStore, type CycleFields } from "../stores/cycle";
 import type { Activity } from "../types";
 import { ApiError } from "../types";
 import { usePlanFor } from "../usePlan";
 import { decodeShare } from "./share";
+import { showStaleBanner } from "./states";
 import { SourceLink } from "./SourceLink";
 
 const ACTIVITIES: Activity[] = ["errands", "visits", "travel"];
@@ -20,16 +22,21 @@ export default function CaregiverView() {
   const t = useT();
   const { hash } = useLocation();
   const shared = useMemo(() => decodeShare(hash), [hash]);
-  const { language, units, setCycle } = useCycleStore();
+  const { language, units, setCycle, enterSharedView, exitSharedView } = useCycleStore();
   const fields: CycleFields | null = shared && {
     regimenId: shared.regimenId, lastInfusion: shared.lastInfusion, cycleLength: shared.cycleLength,
     overrideStart: shared.overrideStart, overrideEnd: shared.overrideEnd, location: shared.location,
     gcsf: shared.gcsf, manualFluLevel: shared.manualFluLevel,
   };
-  const q = usePlanFor(fields);
+  const q = usePlanFor(fields, shared ? caregiverStartDate(toIsoDate(new Date()), shared.lastInfusion) : undefined);
   const [activity, setActivity] = useState<Activity>("errands");
   const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => { if (shared && shared.language !== language) setCycle({ language: shared.language }); }, [shared, language, setCycle]);
+  // apply the link's language once for viewing only; the caregiver's own saved settings are restored on leaving
+  useEffect(() => {
+    if (!shared) return;
+    enterSharedView(shared.language);
+    return exitSharedView;
+  }, [shared, enterSharedView, exitSharedView]);
   const cc = q.data?.location.country_code;
   useEffect(() => { if (cc && unitsForCountry(cc) !== units) setCycle({ units: unitsForCountry(cc) }); }, [cc, units, setCycle]);
 
@@ -47,7 +54,12 @@ export default function CaregiverView() {
   if (!q.data) {
     if (q.isPending) return <Spinner label={t("common.loading")} />;
     const code = q.error instanceof ApiError ? q.error.code : "network";
-    return <Card><p role="alert">{t(errorKeyFor(code), { n: shared.cycleLength })}</p></Card>;
+    return (
+      <Card className="space-y-3">
+        <p role="alert">{t(caregiverErrorKey(code))}</p>
+        {caregiverErrorKey(code) === "share.err_offline" && <Button onClick={() => q.refetch()}>{t("common.retry")}</Button>}
+      </Card>
+    );
   }
   const plan = q.data;
   const w = plan.nadir_window;
@@ -59,14 +71,9 @@ export default function CaregiverView() {
       <Card className="border-blue-800">
         <p className="font-bold">{w ? t("calendar.window", { start: formatDay(w.start_date, language), end: formatDay(w.end_date, language) }) : t("calendar.no_window")}</p>
       </Card>
-      <ul className="grid gap-2 sm:grid-cols-3">
-        {plan.community.map((c) => (
-          <li key={c.virus} className="rounded-lg border border-slate-300 bg-white p-3">
-            <p className="font-bold">{t(`virus.${c.virus}`)}: {t(c.level === null ? "level.no_data" : c.label_key)}</p>
-            <p className="text-sm text-slate-700">{c.region}{c.week_end && ` · ${t("calendar.week_ending", { date: formatDay(c.week_end, language) })}`}</p>
-          </li>
-        ))}
-      </ul>
+      {showStaleBanner(plan.notes, plan.community) && <p role="status" className="rounded bg-amber-100 p-2 text-amber-950">{t("state.stale_banner")}</p>}
+      <ul className="grid gap-2 sm:grid-cols-3">{plan.community.map((c) => <VirusChip key={c.virus} c={c} />)}</ul>
+      {plan.notes.map((n) => <p key={n} className="rounded bg-slate-100 p-2 text-sm">{t(`note.${n}`)}</p>)}
       <Tabs.Root value={activity} onValueChange={(v) => setActivity(v as Activity)}>
         <Tabs.List className="mb-2 flex gap-2" aria-label="Activity">
           {ACTIVITIES.map((a) => (

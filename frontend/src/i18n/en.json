@@ -157,5 +157,8 @@
   "state.err_geo_unavailable": "The place lookup is not available right now. Please try again in a few minutes.",
   "state.err_window": "This regimen's typical low days do not fit a {n}-day cycle. Enter the low-count days your care team gave you.",
   "state.err_update_cycle": "Please check your cycle details, for example the last infusion date.",
-  "calendar.place": "Showing data for {place}"
+  "calendar.place": "Showing data for {place}",
+  "share.err_stale": "This shared plan is out of date or cannot be shown. Ask the person who shared it to send a new link.",
+  "share.err_offline": "Could not load the plan. Check your connection and try again.",
+  "state.err_offline_nodata": "No connection, and there is no saved plan to show."
 }

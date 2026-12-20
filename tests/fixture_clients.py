@@ -22,6 +22,11 @@ def fx(name: str) -> str:
 
 def handler(req: httpx.Request) -> httpx.Response:
     host, params = req.url.host, req.url.params
+    if "geocoding" in host and params["name"].strip().lower() == "nodata":
+        # a place whose country FluNet has no rows for: exercises "No recent data" + manual flu level
+        return httpx.Response(200, json={"results": [{
+            "name": "Nodata", "latitude": 10.0, "longitude": 10.0, "country_code": "ZZ", "country": "Zedland",
+            "timezone": "Europe/London"}]})
     if "geocoding" in host:
         name = {"19104": "geocode_19104", "philadelphia": "geocode_19104", "delhi": "geocode_delhi"}.get(
             params["name"].strip().lower(), "geocode_empty")

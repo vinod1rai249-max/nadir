@@ -41,7 +41,8 @@ export default function PrintPlan() {
             ))}
           </tbody>
         </table>
-        <p>{plan.community.map((c) => `${t(`virus.${c.virus}`)}: ${t(c.level === null ? "level.no_data" : c.label_key)}${c.week_end ? ` (${t("calendar.week_ending", { date: formatDay(c.week_end, lang) })})` : ""}`).join(" · ")}</p>
+        <p>{plan.community.map((c) => `${t(`virus.${c.virus}`)}: ${t(c.level === null ? "level.no_data" : c.label_key)}${c.set_by_user ? ` (${t("calendar.set_by_you")})` : ""}${c.stale && c.level !== null ? ` (${t("sources.stale")})` : ""}${c.week_end ? ` (${t("calendar.week_ending", { date: formatDay(c.week_end, lang) })})` : ""}`).join(" · ")}</p>
+        {plan.notes.includes("stale_data") && <p>{t("note.stale_data")}</p>}
         <h2>{t("fever.title")}</h2>
         <p>{t("fever.rule", { threshold: feverThreshold(units) })} {t("fever.call_now")} {phone && `${t("fever.saved_number")}: ${phone}`}</p>
         <h2>{t("print.team_days")}</h2>

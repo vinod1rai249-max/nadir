@@ -8,6 +8,12 @@ async function open(page: Page, path = "/app/") {
   await page.goto(path);
 }
 
+const sharedCycle = (over: Record<string, unknown> = {}) => ({
+  regimenId: "ac", lastInfusion: "2026-12-20", cycleLength: 21, overrideStart: null, overrideEnd: null,
+  location: "19104", gcsf: false, manualFluLevel: null, firstName: "Maria", language: "en", updated: "2026-12-26", ...over,
+});
+const shareLink = (c: object) => `/app/shared#d=${Buffer.from(JSON.stringify(c)).toString("base64url")}`;
+
 async function startMaria(page: Page) {
   await open(page);
   await page.getByRole("button", { name: /Try demo patient/ }).click();
@@ -112,6 +118,43 @@ export function registerFlows(label: string) {
       await check("sources");
       await page.goto("/app/setup");
       await check("setup");
+    });
+
+    test("caregiver view labels a self-set flu level and shows the notes", async ({ page }) => {
+      await page.clock.setFixedTime(PINNED);
+      await page.goto(shareLink(sharedCycle({ location: "Nodata", manualFluLevel: "a_lot", regimenId: "docetaxel" })));
+      await expect(page.getByText(/Shared by Maria/)).toBeVisible();
+      await expect(page.getByText("set by you").first()).toBeVisible();
+      await expect(page.getByText("A flu level you set is being used.")).toBeVisible();
+    });
+
+    test("print plan marks a self-set flu level", async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("nadir-cycle", JSON.stringify({ version: 1, state: {
+        regimenId: "docetaxel", lastInfusion: "2026-12-20", cycleLength: 21, overrideStart: null, overrideEnd: null,
+        location: "Nodata", gcsf: false, manualFluLevel: "a_lot", firstName: "", phone: "", language: "en", units: "C",
+        acknowledged: true, demo: null, demoEventDate: null, saved: null } })));
+      await page.clock.setFixedTime(PINNED);
+      await page.goto("/app/print");
+      await expect(page.getByRole("article")).toContainText("set by you");
+    });
+
+    test("caregiver language switch works and is never saved to the caregiver's own settings", async ({ page }) => {
+      await page.clock.setFixedTime(PINNED);
+      await page.goto(shareLink(sharedCycle({ language: "hi" })));
+      await expect(page.getByRole("heading", { name: "आपके अगले 14 दिन" })).toBeVisible();
+      await page.getByRole("button", { name: "English" }).click();
+      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
+      await page.waitForTimeout(600);
+      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible(); // did not snap back
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("nadir-cycle") ?? "{}")?.state?.language ?? "en");
+      expect(saved).toBe("en");
+    });
+
+    test("an old shared link says it is out of date instead of asking the caregiver to edit a cycle", async ({ page }) => {
+      await page.clock.setFixedTime(PINNED);
+      await page.goto(shareLink(sharedCycle({ lastInfusion: "2026-10-01" })));
+      await expect(page.getByRole("alert")).toContainText("out of date");
+      await expect(page.getByRole("alert")).not.toContainText("check your cycle details");
     });
 
     test("keyboard-only core flow", async ({ page }) => {

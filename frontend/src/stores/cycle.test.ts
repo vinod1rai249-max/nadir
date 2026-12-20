@@ -86,3 +86,26 @@ describe("setup defaults", () => {
     expect(editableFields(useCycleStore.getState()).location).toBe("19104");
   });
 });
+
+describe("shared view overrides", () => {
+  it("applies the link's language for viewing only and never persists it", () => {
+    useCycleStore.getState().setCycle({ language: "en", units: "F" });
+    useCycleStore.getState().enterSharedView("hi");
+    expect(useCycleStore.getState().language).toBe("hi");
+    expect(JSON.parse(localStorage.getItem("nadir-cycle")!).state.language).toBe("en");
+    useCycleStore.getState().setCycle({ language: "en", units: "C" }); // toggle + units while viewing
+    expect(useCycleStore.getState().language).toBe("en");
+    expect(JSON.parse(localStorage.getItem("nadir-cycle")!).state.units).toBe("F");
+    useCycleStore.getState().exitSharedView();
+    expect(useCycleStore.getState().language).toBe("en");
+    expect(useCycleStore.getState().units).toBe("F");
+  });
+  it("entering twice keeps the first real preferences", () => {
+    useCycleStore.getState().setCycle({ language: "hi", units: "C" });
+    useCycleStore.getState().enterSharedView("en");
+    useCycleStore.getState().enterSharedView("en");
+    useCycleStore.getState().exitSharedView();
+    expect(useCycleStore.getState().language).toBe("hi");
+    expect(useCycleStore.getState().units).toBe("C");
+  });
+});

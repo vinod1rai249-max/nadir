@@ -4,8 +4,8 @@ import { toIsoDate } from "./dates";
 import { buildPlanRequest } from "./format";
 import { hasCycle, useCycleStore, type CycleFields } from "./stores/cycle";
 
-export function usePlanFor(fields: CycleFields | null) {
-  const today = toIsoDate(new Date());
+export function usePlanFor(fields: CycleFields | null, startDate?: string) {
+  const today = startDate ?? toIsoDate(new Date());
   return useQuery({
     queryKey: ["plan", fields, today],
     queryFn: () => api.plan(buildPlanRequest(fields!, today)),

@@ -64,3 +64,21 @@ describe("errorKeyFor", () => {
     expect(errorKeyFor("http_error")).toBe("state.offline");
   });
 });
+
+import { caregiverErrorKey, caregiverStartDate } from "./format";
+
+describe("caregiver helpers", () => {
+  it("uses the later of today and the infusion date as start date (time zones)", () => {
+    expect(caregiverStartDate("2026-12-25", "2026-12-26")).toBe("2026-12-26");
+    expect(caregiverStartDate("2026-12-27", "2026-12-26")).toBe("2026-12-27");
+  });
+  it("maps errors to caregiver-appropriate messages", () => {
+    for (const c of ["invalid_input", "start_date_out_of_range", "unknown_regimen", "regimen_window_exceeds_cycle", "location_not_found"])
+      expect(caregiverErrorKey(c)).toBe("share.err_stale");
+    for (const c of ["network", "http_error", "location_service_unavailable"]) expect(caregiverErrorKey(c)).toBe("share.err_offline");
+  });
+  it("no-data offline message does not claim a last plan is shown", () => {
+    expect(errorKeyFor("network", false)).toBe("state.err_offline_nodata");
+    expect(errorKeyFor("network", true)).toBe("state.offline");
+  });
+});

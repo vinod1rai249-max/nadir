@@ -25,6 +25,8 @@ interface Extras {
   demo: DemoKind | null;
   demoEventDate: string | null;
   saved: (CycleFields & { firstName: string; phone: string; language: Lang; units: Units }) | null;
+  /** Real preferences while a shared link temporarily overrides language/units; never persisted. */
+  real: { language: Lang; units: Units } | null;
 }
 
 export type CycleState = CycleFields & Extras;
@@ -35,6 +37,8 @@ interface Actions {
   reset: () => void;
   loadDemo: (kind: DemoKind, today: Date) => void;
   exitDemo: () => void;
+  enterSharedView: (language: Lang) => void;
+  exitSharedView: () => void;
 }
 
 const emptyCycle: CycleFields = {
@@ -43,7 +47,7 @@ const emptyCycle: CycleFields = {
 };
 const initial: CycleState = {
   ...emptyCycle, firstName: "", phone: "", language: "en", units: "F",
-  acknowledged: false, demo: null, demoEventDate: null, saved: null,
+  acknowledged: false, demo: null, demoEventDate: null, saved: null, real: null,
 };
 
 const snapshot = (s: CycleState): NonNullable<CycleState["saved"]> => ({
@@ -77,8 +81,23 @@ export const useCycleStore = create<CycleState & Actions>()(
         if (s.saved) set({ ...s.saved, demo: null, demoEventDate: null, saved: null });
         else set({ ...emptyCycle, firstName: "", phone: "", demo: null, demoEventDate: null, saved: null });
       },
+      enterSharedView: (language) => {
+        const s = get();
+        set({ real: s.real ?? { language: s.language, units: s.units }, language });
+      },
+      exitSharedView: () => {
+        const s = get();
+        if (s.real) set({ language: s.real.language, units: s.real.units, real: null });
+      },
     }),
-    { name: "nadir-cycle", version: 1 },
+    {
+      name: "nadir-cycle",
+      version: 1,
+      partialize: (s) => {
+        const { real, ...rest } = s;
+        return real ? { ...rest, language: real.language, units: real.units } : rest;
+      },
+    },
   ),
 );
 

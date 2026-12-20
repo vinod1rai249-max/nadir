@@ -45,13 +45,21 @@ export function renderReason(r: Reason, t: T, lang: Lang, units: Units): { text:
 const UPDATE_CYCLE = new Set(["invalid_input", "start_date_out_of_range", "unknown_regimen"]);
 
 /** i18n key for an API error code; only genuine network/server failures claim "no connection". */
-export function errorKeyFor(code: string): string {
+export function errorKeyFor(code: string, hasPlan = true): string {
   if (code === "location_not_found") return "setup.err_location";
   if (code === "location_service_unavailable") return "state.err_geo_unavailable";
   if (code === "regimen_window_exceeds_cycle") return "state.err_window";
   if (UPDATE_CYCLE.has(code)) return "state.err_update_cycle";
-  return "state.offline";
+  return hasPlan ? "state.offline" : "state.err_offline_nodata";
 }
 
 export const isRetryable = (code: string): boolean =>
   !["location_not_found", "regimen_window_exceeds_cycle", ...UPDATE_CYCLE].includes(code);
+
+/** Caregivers have no setup screen, so errors say the link is old or the plan could not load. */
+export function caregiverErrorKey(code: string): string {
+  return ["network", "http_error", "location_service_unavailable"].includes(code) ? "share.err_offline" : "share.err_stale";
+}
+
+/** Never earlier than the infusion date, so a caregiver whose clock is a day behind still gets a valid plan. */
+export const caregiverStartDate = (today: string, lastInfusion: string): string => (today >= lastInfusion ? today : lastInfusion);
