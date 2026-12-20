@@ -1,0 +1,10 @@
+# Render Blueprint: free Docker web service built from the Dockerfile in this repo.
+# Render supplies $PORT, which the container's start command honours.
+services:
+  - type: web
+    name: nadir
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
