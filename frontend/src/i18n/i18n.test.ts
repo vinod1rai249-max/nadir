@@ -24,3 +24,9 @@ describe("i18n", () => {
     expect(translate("en", "x", { a: 1 }, { en: { x: "{a} and {b}" }, hi: {} })).toBe("1 and {b}");
   });
 });
+
+describe("i18n robustness", () => {
+  it("an unknown language falls back to English instead of throwing", () => {
+    expect(translate("fr" as never, "welcome.title")).toBe(en["welcome.title"]);
+  });
+});

@@ -15,3 +15,7 @@ frontend/node_modules/
 frontend/test-results/
 frontend/playwright-report/
 data/
+
+# reference repo supplied by the user; not part of the project
+project-02-report-automation-system-main.zip
+project-02-ref/

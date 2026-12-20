@@ -109,3 +109,18 @@ describe("shared view overrides", () => {
     expect(useCycleStore.getState().units).toBe("C");
   });
 });
+
+describe("corrupt persisted settings", () => {
+  it("coerces an unknown language or units back to defaults on rehydrate", async () => {
+    localStorage.setItem("nadir-cycle", JSON.stringify({ version: 1, state: { language: "fr", units: "K", lastInfusion: "2026-12-20" } }));
+    await useCycleStore.persist.rehydrate();
+    expect(useCycleStore.getState().language).toBe("en");
+    expect(useCycleStore.getState().units).toBe("F");
+    expect(useCycleStore.getState().lastInfusion).toBe("2026-12-20");
+  });
+  it("survives unparseable storage", async () => {
+    localStorage.setItem("nadir-cycle", "{not json");
+    await useCycleStore.persist.rehydrate();
+    expect(useCycleStore.getState().language).toBe("en");
+  });
+});

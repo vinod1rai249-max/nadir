@@ -93,6 +93,16 @@ export const useCycleStore = create<CycleState & Actions>()(
     {
       name: "nadir-cycle",
       version: 1,
+      // never trust stored values: a corrupt or hand-edited setting must not break rendering
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<CycleState>;
+        return {
+          ...current, ...p,
+          language: p.language === "hi" ? "hi" : "en",
+          units: p.units === "C" ? "C" : "F",
+          real: null,
+        };
+      },
       partialize: (s) => {
         const { real, ...rest } = s;
         return real ? { ...rest, language: real.language, units: real.units } : rest;

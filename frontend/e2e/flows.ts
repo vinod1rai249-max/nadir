@@ -157,6 +157,28 @@ export function registerFlows(label: string) {
       await expect(page.getByRole("alert")).not.toContainText("check your cycle details");
     });
 
+    test("caregiver view shows the disclaimer, with English beneath Hindi", async ({ page }) => {
+      await page.clock.setFixedTime(PINNED);
+      await page.goto(shareLink(sharedCycle()));
+      await expect(page.getByText(/It is not medical advice and does not diagnose/)).toBeVisible();
+      await page.goto(shareLink(sharedCycle({ language: "hi" })));
+      await expect(page.getByText(/यह चिकित्सा सलाह नहीं है/)).toBeVisible();
+      await expect(page.locator('[lang="en"]').getByText(/It is not medical advice and does not diagnose/)).toBeVisible();
+    });
+
+    test("setup shows errors for an overlong name and phone", async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("nadir-cycle", JSON.stringify({ version: 1, state: { acknowledged: true } })));
+      await page.clock.setFixedTime(PINNED);
+      await page.goto("/app/setup");
+      await page.getByLabel("Last infusion date").fill("2026-12-20");
+      await page.getByLabel("City or ZIP code").fill("19104");
+      await page.getByLabel(/First name/).fill("x".repeat(41));
+      await page.getByLabel(/After-hours number/).fill("1".repeat(31));
+      await page.getByRole("button", { name: "Show my 14 days" }).click();
+      await expect(page.getByRole("alert").filter({ hasText: /name/i })).toBeVisible();
+      await expect(page.getByRole("alert").filter({ hasText: /number|phone/i })).toBeVisible();
+    });
+
     test("keyboard-only core flow", async ({ page }) => {
       await open(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); // wait for the first render

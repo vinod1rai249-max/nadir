@@ -28,8 +28,8 @@ export default function Setup() {
     overrideStart: z.coerce.number().int().nullable().optional(),
     overrideEnd: z.coerce.number().int().nullable().optional(),
     gcsf: z.boolean(),
-    firstName: z.string().max(40),
-    phone: z.string().max(30),
+    firstName: z.string().max(40, t("setup.err_name")),
+    phone: z.string().max(30, t("setup.err_phone")),
   }).superRefine((v, ctx) => {
     if (!showOverride) return;
     const a = v.overrideStart, b = v.overrideEnd;
@@ -101,9 +101,11 @@ export default function Setup() {
         </label>
         <label className="block font-semibold">{t("setup.first_name")}
           <input type="text" className={field} {...register("firstName")} />
+          {err(errors.firstName?.message)}
         </label>
         <label className="block font-semibold">{t("setup.phone")}
           <input type="tel" inputMode="tel" className={field} {...register("phone")} />
+          {err(errors.phone?.message)}
         </label>
       </Card>
       <p className="text-slate-700">{t("setup.assumes_schedule")} {t("setup.saved_on_device")}</p>

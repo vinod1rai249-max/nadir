@@ -39,3 +39,13 @@ def test_logger_json(capsys):
     assert rec["path"] == "/api/v1/plan"
     assert "body" not in rec
     assert logging  # logging configured without raising
+
+
+def test_dockerfile_pins_base_images():
+    from pathlib import Path
+
+    text = (Path(__file__).parent.parent / "Dockerfile").read_text(encoding="utf-8")
+    for line in text.splitlines():
+        if line.startswith("FROM ") or "--from=ghcr.io" in line:
+            assert ":latest" not in line, line
+    assert "ghcr.io/astral-sh/uv:" in text

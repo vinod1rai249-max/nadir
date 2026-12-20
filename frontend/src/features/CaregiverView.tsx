@@ -7,7 +7,7 @@ import { Legend } from "../components/Legend";
 import { Button, Card, RatingBadge, Spinner } from "../components/ui";
 import { formatDay, formatLong, toIsoDate } from "../dates";
 import { caregiverErrorKey, caregiverStartDate, renderReason, unitsForCountry } from "../format";
-import { useT } from "../i18n/i18n";
+import { tEn, useT } from "../i18n/i18n";
 import { useCycleStore, type CycleFields } from "../stores/cycle";
 import type { Activity } from "../types";
 import { ApiError } from "../types";
@@ -99,6 +99,11 @@ export default function CaregiverView() {
         </Card>
       )}
       <Legend />
+      <Card className="border-blue-800">
+        <h2 className="font-bold">{t("disclaimer.title")}</h2>
+        <p>{t("disclaimer.text")}</p>
+        {language === "hi" && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
+      </Card>
       <Link to="/welcome" className="inline-flex underline">{t("share.get_own")}</Link>
     </div>
   );

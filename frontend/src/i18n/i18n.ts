@@ -10,7 +10,7 @@ export function translate(
   lang: Lang, key: string, params: Record<string, string | number> = {}, override?: Record<Lang, Dict>,
 ): string {
   const d = override ?? dicts;
-  const raw = d[lang][key] ?? d.en[key];
+  const raw = d[lang]?.[key] ?? d.en[key];
   if (raw === undefined) return key;
   return raw.replace(/\{(\w+)\}/g, (m, name) => (name in params ? String(params[name]) : m));
 }
