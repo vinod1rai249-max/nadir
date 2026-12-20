@@ -2,6 +2,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { DayCell } from "../components/DayCell";
+import { ManualFlu } from "../components/ManualFlu";
 import { Legend } from "../components/Legend";
 import { ShareDialog } from "../components/ShareDialog";
 import { Button, Card, Spinner } from "../components/ui";
@@ -12,6 +13,7 @@ import { useCycleStore } from "../stores/cycle";
 import type { Activity, CommunityLevel } from "../types";
 import { ApiError } from "../types";
 import { usePlan } from "../usePlan";
+import { hasManualFlu, needsManualFlu, showStaleBanner } from "./states";
 
 const ACTIVITIES: Activity[] = ["errands", "visits", "travel"];
 
@@ -73,6 +75,8 @@ export default function Calendar() {
         <h2 id="virus-h" className="mb-2 font-bold">{t("calendar.viruses")}</h2>
         <ul className="grid gap-2 sm:grid-cols-3">{plan.community.map((c) => <VirusChip key={c.virus} c={c} />)}</ul>
       </section>
+      {showStaleBanner(plan.notes, plan.community) && <p role="status" className="rounded bg-amber-100 p-2 text-amber-950">{t("state.stale_banner")}</p>}
+      {(needsManualFlu(plan.community) || hasManualFlu(plan.community)) && <ManualFlu />}
       {plan.notes.map((n) => <p key={n} className="rounded bg-slate-100 p-2 text-sm">{t(`note.${n}`)}</p>)}
       <Tabs.Root value={activity} onValueChange={(v) => setActivity(v as Activity)}>
         <Tabs.List className="mb-2 flex gap-2" aria-label="Activity">
