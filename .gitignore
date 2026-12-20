@@ -1,0 +1,17 @@
+__pycache__/
+*.py[oc]
+build/
+wheels/
+*.egg-info
+.venv
+.vscode/
+.env
+.env.*
+!.env.example
+logs
+.pytest_cache/
+.ruff_cache/
+frontend/node_modules/
+frontend/test-results/
+frontend/playwright-report/
+data/
