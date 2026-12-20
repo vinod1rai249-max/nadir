@@ -228,3 +228,50 @@ def test_cdc_fallback_to_snapshot_marks_stale(tmp_path):
     cache = make_cache(tmp_path, snapshots={"cdc_pennsylvania": json.loads(fx("cdc_pa.json"))})
     rows, res = CdcWastewaterClient(http, cache).state_readings("Pennsylvania")
     assert rows and res.stale
+
+
+# ---- who flunet ----
+from nadir_planner.data_sources.who_flunet import WhoFluNetClient
+
+
+def flunet(tmp_path, body=None, fail=False):
+    def handler(req: httpx.Request) -> httpx.Response:
+        if fail:
+            raise httpx.ConnectError("down")
+        iso = "ZZ" if "'ZZ'" in req.url.params.get("$filter", "") else "IN"
+        return httpx.Response(200, text=body if body is not None else fx(f"flunet_{'empty' if iso == 'ZZ' else 'in'}.csv"))
+
+    return WhoFluNetClient(httpx.Client(transport=httpx.MockTransport(handler)), make_cache(tmp_path))
+
+
+def test_flunet_sums_sentinel_and_nonsentinel_per_week(tmp_path):
+    weeks, _ = flunet(tmp_path).country_weeks("IN")
+    last = [w for w in weeks if w.week_end.isoformat() == "2026-12-13"]
+    assert len(last) == 1
+    rows = [r for r in __import__("csv").DictReader(fx("flunet_in.csv").splitlines())
+            if r["ISO_WEEKSTARTDATE"] == "2026-12-07"]
+    assert last[0].inf_all == sum(int(r["INF_ALL"] or 0) for r in rows)
+    assert last[0].spec_processed == sum(int(r["SPEC_PROCESSED_NB"] or 0) for r in rows)
+    assert weeks == sorted(weeks, key=lambda w: w.week_end)
+
+
+def test_flunet_blank_counts_treated_as_zero():
+    csv_text = "ISO2,ISO_WEEKSTARTDATE,ORIGIN_SOURCE,SPEC_PROCESSED_NB,INF_ALL\nIN,2026-12-07,SENTINEL,,\nIN,2026-12-07,NONSENTINEL,10,2\n"
+    w = WhoFluNetClient.parse(csv_text)
+    assert (w[0].inf_all, w[0].spec_processed) == (2, 10)
+
+
+def test_flunet_unknown_country_empty(tmp_path):
+    weeks, res = flunet(tmp_path).country_weeks("ZZ")
+    assert weeks == [] and not res.missing
+
+
+def test_flunet_snapshot_fallback(tmp_path):
+    cache = make_cache(tmp_path, snapshots={"flunet_in": fx("flunet_in.csv")})
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: (_ for _ in ()).throw(httpx.ConnectError("x"))))
+    weeks, res = WhoFluNetClient(http, cache).country_weeks("IN")
+    assert weeks and res.stale
+
+
+def test_flunet_garbage_csv_returns_empty():
+    assert WhoFluNetClient.parse("<html>nope</html>") == []

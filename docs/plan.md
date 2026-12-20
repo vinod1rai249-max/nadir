@@ -294,7 +294,7 @@ Exactly as design section 6. Responsibilities: `config/` YAML + `settings.py` (t
 
 ## Decision Log
 
-- FluNet India reuse terms: _(record in Task 5)_
+- FluNet India reuse terms: NOT yet verified (India has weeks through 2026-12-07 in the recorded CSV). Using FluNet with attribution; Vinod to confirm WHO terms before submission, else switch India to manual setting.
 - CDC cutoff values source and date: _(record in Task 7)_
 - Registry for `build-and-push-docker-image.sh` (Docker Hub or GHCR): _(Vinod)_
 - Hindi wording reviewer and date: _(Task 16)_
