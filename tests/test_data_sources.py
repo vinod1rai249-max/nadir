@@ -106,3 +106,66 @@ def test_zero_ttl_always_fetches(tmp_path, ttl):
     c.get_or_fetch("f", "k", ttl, fetch)
     c.get_or_fetch("f", "k", ttl, fetch)
     assert len(calls) == 2
+
+
+# ---- open-meteo ----
+import httpx
+
+from nadir_planner.data_sources.open_meteo import Location, OpenMeteoClient
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def fx(name: str) -> str:
+    return (FIX / name).read_text(encoding="utf-8")
+
+
+def meteo(tmp_path, seen=None):
+    def handler(req: httpx.Request) -> httpx.Response:
+        if seen is not None:
+            seen.append(req)
+        if "geocoding" in req.url.host:
+            q = req.url.params["name"]
+            name = {"19104": "geocode_19104", "Delhi": "geocode_delhi"}.get(q, "geocode_empty")
+            return httpx.Response(200, text=fx(f"{name}.json"))
+        lat = float(req.url.params["latitude"])
+        return httpx.Response(200, text=fx("forecast_philadelphia.json" if lat > 35 else "forecast_delhi.json"))
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    return OpenMeteoClient(http, make_cache(tmp_path))
+
+
+def test_geocode_zip_19104_is_philadelphia_pa(tmp_path):
+    loc = meteo(tmp_path).geocode("19104")
+    assert (loc.name, loc.admin1, loc.country_code) == ("Philadelphia", "Pennsylvania", "US")
+    assert loc.timezone == "America/New_York"
+
+
+def test_geocode_delhi_country_in(tmp_path):
+    loc = meteo(tmp_path).geocode("Delhi")
+    assert loc.country_code == "IN" and loc.timezone == "Asia/Kolkata"
+
+
+def test_geocode_empty_returns_none(tmp_path):
+    assert meteo(tmp_path).geocode("zzzzqqxx") is None
+
+
+def test_forecast_parses_16_days(tmp_path):
+    loc = Location(name="Philadelphia", admin1="Pennsylvania", country_code="US",
+                   lat=39.95, lon=-75.16, timezone="America/New_York")
+    days = meteo(tmp_path).forecast(loc)
+    assert len(days) == 16
+    assert days[0].date.isoformat() == "2026-12-20"
+    assert days[0].temp_min_c <= days[0].temp_max_c
+
+
+def test_geocode_cached_30_days(tmp_path):
+    seen: list = []
+    c = meteo(tmp_path, seen)
+    c.geocode("19104")
+    c.geocode("19104")
+    assert len(seen) == 1
+
+
+def test_geocode_unicode_query(tmp_path):
+    assert meteo(tmp_path).geocode("दिल्ली") is None
