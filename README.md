@@ -125,6 +125,6 @@ See the section below, updated at each checkpoint with the commands actually run
 | Frontend typecheck and build | `cd frontend && npm run build` | clean |
 | Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npm run test:e2e` | 24 passed (12 desktop, 12 mobile) |
 | Container contents | clean venv from `requirements.txt` + `nadir_planner/` + `frontend/dist`, run with uvicorn | `/api/v1/health` ok, `/app/` 200 |
-| Docker image build | `docker build -t nadir .` | **not run**: the Docker daemon was not running on the build machine |
+| Docker image build and run | `docker build -t nadir .` then `docker run -p 8000:8000 nadir` | built (270 MB); `/api/v1/health` 200, `/app/` 200, SPA fallback 200, `/` redirects to `/app/`, runs as non-root; live plan for ZIP 19104 returned real CDC and Open-Meteo data, second call from cache |
 | Live feeds | plan request for ZIP 19104 against CDC and Open-Meteo | returned real levels (week ending Dec 12) |
 | Render deployment | not done yet | pending approval |
