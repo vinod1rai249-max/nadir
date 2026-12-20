@@ -14,10 +14,6 @@ GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 
 
-class LocationNotFound(Exception):
-    pass
-
-
 class GeocodeUnavailable(Exception):
     """Geocoding feed failed and nothing was cached for this query."""
 

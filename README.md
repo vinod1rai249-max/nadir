@@ -38,15 +38,36 @@ Rating rule (all numbers in `nadir_planner/config/configuration.yaml`): points =
 
 ## Local setup
 
-Requirements: [uv](https://docs.astral.sh/uv/) (manages Python 3.11) and Node 22+.
+Requirements: [uv](https://docs.astral.sh/uv/) (manages Python 3.11) and, only to rebuild the UI, Node 22+.
+
+### 1. Create the environment and install dependencies
 
 ```bash
 uv sync
-cd frontend && npm install && npm run build && cd ..   # frontend/dist is also committed
-uv run python main.py                                  # http://127.0.0.1:8000/app/
 ```
 
-Frontend dev server with API proxy: `cd frontend && npm run dev` (run `uv run python main.py` in another terminal).
+### 2. Configure environment variables
+
+Optional. No API keys are needed because every feed is public. Copy `.env.example` to `.env` to override the data directory or HTTP timeout (variables are prefixed `NADIR_`).
+
+### 3. Run the application
+
+```bash
+uv run python main.py        # http://127.0.0.1:8000/app/
+```
+
+### 4. Optional frontend setup and build
+
+`frontend/dist` is committed so the app runs without Node.js. To rebuild it or use the dev server:
+
+```bash
+cd frontend && npm install && npm run build
+npm run dev                  # Vite dev server with an /api proxy to port 8000
+```
+
+### Editable package installation
+
+`uv sync` installs the project in editable mode. With plain pip: `python -m venv .venv`, activate it, then `pip install -e . pytest ruff`.
 
 ## Data sources
 
@@ -65,21 +86,21 @@ docker build -t nadir .
 docker run --rm -p 8000:8000 nadir       # http://localhost:8000/app/
 ```
 
-`./build-and-push-docker-image.sh [--push]` builds (and optionally pushes) the image; set `IMAGE=` to choose the registry tag.
+`./build-and-push-docker-image.sh [tag]` builds the image; set `REGISTRY=ghcr.io/<user>` (or a Docker Hub user) to also push it.
 
 ## Render deployment
 
 Create a Render free web service from the GitHub repo using the Dockerfile (no build command needed; Render passes `$PORT`). The free tier sleeps after 15 minutes and takes about a minute to wake, and its disk is wiped on restart, which is why bundled snapshots exist. Open the URL a few minutes before anyone needs it. Fallback: the `docker run` command above.
 
-## Tests
+## Tests and evaluation
 
 ```bash
 uv run ruff check . && uv run pytest -q          # engine, data sources, API, golden scenarios
 cd frontend && npm test                          # vitest: store, share link, i18n, formats
-cd frontend && npx playwright install chromium && npx playwright test   # desktop + mobile, offline fixture server
+cd frontend && npx playwright install chromium && npm run test:e2e   # desktop + mobile, offline fixture server
 ```
 
-No test touches the network or the real clock. Playwright starts `tests/nadir_server.py` (the real app with fixture feeds, server clock pinned to 2026-12-26) and pins the browser clock to the same day.
+No test touches the network or the real clock. Playwright starts `tests/nadir_server.py` (the real app with fixture feeds, server clock pinned to 2026-12-26) and pins the browser clock to the same day. Golden calendar cases live in `scenarios/calendar_cases.json` (the equivalent of the reference repo's `benchmarks/`).
 
 ## Security and limitations
 
@@ -90,17 +111,19 @@ No test touches the network or the real clock. Playwright starts `tests/nadir_se
 - Hindi text still needs native-speaker review (English is shown beneath Hindi on the fever card and disclaimer).
 - Render's free tier cold-starts in about a minute.
 
+Logging and errors: `nadir_planner/logger` writes JSON lines to the console and to `logs/` (git-ignored), and logs only the request path, status code, duration and a request id (also returned as `X-Request-ID`), never request bodies, locations, dates or phone numbers. httpx request logging is switched off because it would print the typed location. Expected failures use typed exceptions with stable error codes (`location_not_found`, `location_service_unavailable`, `regimen_window_exceeds_cycle`, `start_date_out_of_range`); anything unexpected is logged by exception type only and returned as a generic 500.
+
 ## Verification status
 
 See the section below, updated at each checkpoint with the commands actually run.
 
 | Check | Command | Result (Dec 20, 2026, Windows 11) |
 | --- | --- | --- |
-| Python tests | `uv run pytest -q` | 172 passed |
+| Python tests | `uv run pytest -q` | 176 passed |
 | Lint | `uv run ruff check .` | clean |
-| Frontend unit tests | `cd frontend && npm test` | 39 passed |
+| Frontend unit tests | `cd frontend && npm test` | 42 passed |
 | Frontend typecheck and build | `cd frontend && npm run build` | clean |
-| Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npx playwright test` | 20 passed (10 desktop, 10 mobile) |
+| Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npm run test:e2e` | 24 passed (12 desktop, 12 mobile) |
 | Container contents | clean venv from `requirements.txt` + `nadir_planner/` + `frontend/dist`, run with uvicorn | `/api/v1/health` ok, `/app/` 200 |
 | Docker image build | `docker build -t nadir .` | **not run**: the Docker daemon was not running on the build machine |
 | Live feeds | plan request for ZIP 19104 against CDC and Open-Meteo | returned real levels (week ending Dec 12) |

@@ -1,21 +1,34 @@
+# Python-generated files
 __pycache__/
 *.py[oc]
 build/
+dist/
 wheels/
 *.egg-info
+
+# Virtual environments
 .venv
 .vscode/
+
 .env
 .env.*
 !.env.example
 logs
+
+.uv-cache/
+.uv-python/
+frontend/node_modules/
+# Include the pre-built UI so the app runs without Node.js.
+!frontend/dist/
+!frontend/dist/**
 .pytest_cache/
 .ruff_cache/
-frontend/node_modules/
 frontend/test-results/
 frontend/playwright-report/
-data/
 
-# reference repo supplied by the user; not part of the project
+# Agent scratch space and the reference repo supplied for layout comparison
+.superpowers/
 project-02-report-automation-system-main.zip
 project-02-ref/
+
+data/

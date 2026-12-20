@@ -170,10 +170,13 @@ def test_gcsf_adds_note_not_rating_change(client):
     assert "gcsf_note" in b["notes"] and "gcsf_note" not in a["notes"]
 
 
-def test_request_body_not_logged(tmp_path, capsys):
+def test_request_body_not_logged(tmp_path, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO)
     c = TestClient(make_app(tmp_path))
     c.post("/api/v1/plan", json=body(location="SECRETCITY123", last_infusion="2026-12-18"))
-    out = capsys.readouterr().out
+    out = caplog.text
     assert '"/api/v1/plan"' in out and "SECRETCITY123" not in out and "2026-12-18" not in out
 
 

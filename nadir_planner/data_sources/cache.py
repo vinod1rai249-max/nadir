@@ -10,9 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from nadir_planner.logger.custom_logger import get_logger
-
-log = get_logger("cache")
+from nadir_planner.logger import GLOBAL_LOGGER
 
 
 @dataclass
@@ -54,7 +52,7 @@ class FeedCache:
             tmp.write_text(json.dumps({"fetched_at": at.isoformat(), "value": value}), encoding="utf-8")
             os.replace(tmp, path)
         except OSError:
-            log.warning("cache_write_failed", feed=path.parent.name)
+            GLOBAL_LOGGER.warning("cache_write_failed", feed=path.parent.name)
 
     def get_or_fetch(
         self,
@@ -72,7 +70,7 @@ class FeedCache:
         try:
             value = fetch()
         except Exception as exc:  # noqa: BLE001 - feed failures degrade, never raise
-            log.warning("feed_failed", feed=feed, error=type(exc).__name__)
+            GLOBAL_LOGGER.warning("feed_failed", feed=feed, error=type(exc).__name__)
         else:
             self._write(path, value, now)
             return CacheResult(value, now, False, False)

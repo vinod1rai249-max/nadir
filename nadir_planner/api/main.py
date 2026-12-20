@@ -4,6 +4,7 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -18,9 +19,7 @@ from nadir_planner.api.services.plan_service import (
 )
 from nadir_planner.config.settings import Settings, get_settings, load_config, load_regimens
 from nadir_planner.data_sources.open_meteo import GeocodeUnavailable
-from nadir_planner.logger.custom_logger import get_logger
-
-log = get_logger("api")
+from nadir_planner.logger import GLOBAL_LOGGER
 
 
 def _mount_frontend(app: FastAPI, dist: Path) -> None:
@@ -53,11 +52,18 @@ def create_app(
                                     load_regimens(), clock)
 
     @app.middleware("http")
-    async def access_log(request: Request, call_next):
+    async def request_context(request: Request, call_next):
+        correlation_id = str(uuid4())
         start = time.perf_counter()
-        response = await call_next(request)
-        log.info("request", path=request.url.path, status=response.status_code,
-                 duration_ms=round((time.perf_counter() - start) * 1000, 1))
+        try:
+            response = await call_next(request)
+        except Exception as exc:  # noqa: BLE001 - return a generic error at the HTTP boundary
+            GLOBAL_LOGGER.error("Request failed", correlation_id=correlation_id, error_type=type(exc).__name__)
+            response = JSONResponse({"detail": "The request could not be completed."}, status_code=500)
+        response.headers["X-Request-ID"] = correlation_id
+        # path, status and duration only: never the body, location, dates or phone number
+        GLOBAL_LOGGER.info("request", path=request.url.path, status=response.status_code,
+                           duration_ms=round((time.perf_counter() - start) * 1000, 1), correlation_id=correlation_id)
         return response
 
     @app.exception_handler(LocationNotFoundError)
