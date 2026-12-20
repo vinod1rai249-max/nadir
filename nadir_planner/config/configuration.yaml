@@ -15,7 +15,14 @@ cache_ttl_s:
   forecast: 3600            # 1 hour
   cdc: 21600                # 6 hours
   flunet: 43200             # 12 hours
-cdc_cutoffs: {}             # filled in Task 7 from the CDC state page
+# Upper bounds (inclusive) of Very Low, Low, Moderate, High; above the last = Very High.
+# Source: CDC State/Territory Wastewater Data page ("Wastewater viral activity level categories"),
+# page updated Dec 18, 2026, table pasted by Vinod Dec 20, 2026 (cdc.gov blocks this machine).
+cdc_cutoffs:
+  flu_a: [2.4, 5.5, 10.2, 15.6]
+  covid: [2.6, 4.9, 7.9, 11.6]
+  rsv: [1.7, 3.4, 5.4, 8.1]
+who_levels: {low_max_percentile: 50, moderate_max_percentile: 80, history_weeks: 52, min_history_weeks: 8}
 sources:
   oncolink_neutropenia: {title: "OncoLink: All About Neutropenia", url: "https://www.oncolink.org/support/side-effects/low-blood-counts/all-about-neutropenia", used_for: "General nadir timing and precautions"}
   oncolink_fever: {title: "OncoLink: Neutropenic Fever", url: "https://www.oncolink.org/cancer-treatment/hospital-helpers/oncologic-emergencies/neutropenic-fever", used_for: "Fever rule"}
@@ -32,3 +39,4 @@ sources:
   cdc_wastewater_state: {title: "CDC State/Territory Wastewater Data", url: "https://cdc.gov/wastewater/respiratory-viruses/state.html", used_for: "Level cutoffs"}
   who_flunet: {title: "WHO FluNet", url: "https://www.who.int/toolkits/flunet", used_for: "Flu activity outside the US"}
   open_meteo: {title: "Open-Meteo Forecast and Geocoding", url: "https://open-meteo.com/en/docs", used_for: "14-day weather, location lookup"}
+  user_setting: {title: "Level set by you", url: "", used_for: "Manual flu level when no recent data is available"}
