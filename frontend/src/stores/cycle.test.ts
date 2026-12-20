@@ -1,0 +1,69 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { useCycleStore } from "./cycle";
+
+const today = new Date(2026, 11, 26);
+
+beforeEach(() => {
+  localStorage.clear();
+  useCycleStore.getState().reset();
+});
+
+describe("cycle store", () => {
+  it("persists and rehydrates", async () => {
+    useCycleStore.getState().setCycle({ regimenId: "ac", lastInfusion: "2026-12-20", location: "19104", firstName: "María" });
+    const saved = JSON.parse(localStorage.getItem("nadir-cycle")!);
+    expect(saved.state.lastInfusion).toBe("2026-12-20");
+    const raw = localStorage.getItem("nadir-cycle")!;
+    useCycleStore.setState({ lastInfusion: "", firstName: "" }); // also overwrites storage
+    localStorage.setItem("nadir-cycle", raw); // simulate a fresh page load
+    await useCycleStore.persist.rehydrate();
+    expect(useCycleStore.getState().lastInfusion).toBe("2026-12-20");
+    expect(useCycleStore.getState().firstName).toBe("María");
+  });
+
+  it("demo does not overwrite a real cycle", () => {
+    const s = useCycleStore.getState();
+    s.setCycle({ regimenId: "paclitaxel", lastInfusion: "2026-12-10", location: "Boston" });
+    useCycleStore.getState().loadDemo("maria", today);
+    expect(useCycleStore.getState().demo).toBe("maria");
+    expect(useCycleStore.getState().regimenId).toBe("ac");
+    useCycleStore.getState().exitDemo();
+    const after = useCycleStore.getState();
+    expect(after.demo).toBeNull();
+    expect(after.regimenId).toBe("paclitaxel");
+    expect(after.location).toBe("Boston");
+  });
+
+  it("maria demo uses rolling dates", () => {
+    useCycleStore.getState().loadDemo("maria", today);
+    const s = useCycleStore.getState();
+    expect(s.lastInfusion).toBe("2026-12-20");
+    expect(s.demoEventDate).toBe("2026-12-30");
+    expect(s.units).toBe("F");
+    expect(s.language).toBe("en");
+    expect(s.location).toBe("19104");
+  });
+
+  it("delhi demo uses rolling dates, Hindi and Celsius", () => {
+    useCycleStore.getState().loadDemo("delhi", today);
+    const s = useCycleStore.getState();
+    expect(s.lastInfusion).toBe("2026-12-22");
+    expect(s.regimenId).toBe("docetaxel");
+    expect(s.language).toBe("hi");
+    expect(s.units).toBe("C");
+  });
+
+  it("exiting a demo with no saved cycle clears the cycle", () => {
+    useCycleStore.getState().loadDemo("delhi", today);
+    useCycleStore.getState().exitDemo();
+    expect(useCycleStore.getState().lastInfusion).toBe("");
+  });
+
+  it("acknowledgement persists and reset clears the cycle but keeps it", () => {
+    useCycleStore.getState().acknowledge();
+    useCycleStore.getState().setCycle({ lastInfusion: "2026-12-20" });
+    useCycleStore.getState().reset();
+    expect(useCycleStore.getState().lastInfusion).toBe("");
+    expect(useCycleStore.getState().acknowledged).toBe(true);
+  });
+});
