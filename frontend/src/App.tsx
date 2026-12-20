@@ -4,6 +4,7 @@ import CaregiverView from "./features/CaregiverView";
 import Calendar from "./features/Calendar";
 import DayDetail from "./features/DayDetail";
 import FeverPlan from "./features/FeverPlan";
+import PrintPlan from "./features/PrintPlan";
 import Setup from "./features/Setup";
 import Sources from "./features/Sources";
 import Welcome from "./features/Welcome";
@@ -29,6 +30,7 @@ export default function App() {
         <Route element={<RequireCycle />}>
           <Route path="/" element={<Calendar />} />
           <Route path="/day/:date" element={<DayDetail />} />
+          <Route path="/print" element={<PrintPlan />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

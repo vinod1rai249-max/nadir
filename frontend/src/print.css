@@ -1,0 +1,18 @@
+.print-only { display: none; }
+
+@media print {
+  @page { margin: 10mm; }
+  html { font-size: 10pt; }
+  body { background: #fff; }
+  .no-print, header, nav, [data-fever-button], [data-sonner-toaster] { display: none !important; }
+  .print-only { display: block; }
+  main { max-width: none !important; padding: 0 !important; }
+  .print-plan { break-inside: avoid; page-break-inside: avoid; font-size: 8.5pt; line-height: 1.25; }
+  .print-plan h1 { font-size: 13pt; margin: 0 0 2mm; }
+  .print-plan h2 { font-size: 9.5pt; margin: 2mm 0 1mm; }
+  .print-plan table { width: 100%; border-collapse: collapse; }
+  .print-plan th, .print-plan td { border: 0.3pt solid #444; padding: 0.6mm 1.2mm; text-align: left; min-height: 0; }
+  .print-plan a { color: #000; text-decoration: none; min-height: 0; }
+  .print-plan .lines span { display: block; border-bottom: 0.4pt solid #444; height: 5mm; }
+  a, button, select, input { min-height: 0 !important; }
+}

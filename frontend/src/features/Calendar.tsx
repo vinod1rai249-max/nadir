@@ -92,7 +92,10 @@ export default function Calendar() {
         ))}
       </Tabs.Root>
       <p className="text-sm text-slate-700">{t("calendar.tap_day")}</p>
-      <ShareDialog />
+      <div className="flex flex-wrap gap-2">
+        <ShareDialog />
+        <Link to="/print" className="inline-flex items-center rounded-lg border border-slate-400 bg-white px-4 font-semibold">{t("nav.print")}</Link>
+      </div>
       <Legend />
     </div>
   );
