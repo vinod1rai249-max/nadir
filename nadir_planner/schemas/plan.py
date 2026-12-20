@@ -27,3 +27,21 @@ class CommunityLevel(BaseModel):
     stale: bool = False
     site_count: int | None = None
     set_by_user: bool = False
+
+
+class DayWeather(BaseModel):
+    temp_min_c: float
+    temp_max_c: float
+    precip_mm: float
+    freezing: bool
+    icy: bool
+
+
+class DayPlan(BaseModel):
+    date: date
+    cycle_day: int
+    phase: Literal["infusion", "baseline", "lower", "nadir"]
+    weather: DayWeather | None = None
+    ratings: dict[Activity, Rating]
+    reasons: list[Reason]
+    better_day: dict[Activity, date | None]

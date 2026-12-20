@@ -1,0 +1,456 @@
+{
+ "cases": [
+  {
+   "id": "maria_ac_pa_flu_high",
+   "regimen_id": "ac",
+   "last_infusion": "2026-12-20",
+   "cycle_length": 21,
+   "override": null,
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "covid",
+     "level": 1,
+     "label_key": "level.1",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": false
+    },
+    {
+     "virus": "flu_a",
+     "level": 3,
+     "label_key": "level.3",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": false
+    },
+    {
+     "virus": "rsv",
+     "level": 0,
+     "label_key": "level.0",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": false
+    }
+   ],
+   "weather": [],
+   "expected": {
+    "2026-12-26": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2026-12-27": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2026-12-28": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2026-12-29": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2026-12-30": {
+     "errands": "avoid",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2026-12-31": {
+     "errands": "avoid",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-01": {
+     "errands": "avoid",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-02": {
+     "errands": "avoid",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-03": {
+     "errands": "avoid",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-04": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-05": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-06": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-07": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2027-01-08": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    }
+   },
+   "expected_better": {
+    "2026-12-30": {
+     "visits": "2026-12-26",
+     "errands": "2026-12-29"
+    }
+   }
+  },
+  {
+   "id": "delhi_docetaxel_who_moderate",
+   "regimen_id": "docetaxel",
+   "last_infusion": "2026-12-22",
+   "cycle_length": 21,
+   "override": null,
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "flu",
+     "level": 2,
+     "label_key": "level.2",
+     "region": "India",
+     "week_end": "2026-12-13",
+     "source_id": "who_flunet",
+     "set_by_user": false,
+     "stale": false
+    }
+   ],
+   "weather": [],
+   "expected": {
+    "2026-12-26": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2026-12-27": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-02": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2027-01-05": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "care"
+    }
+   }
+  },
+  {
+   "id": "care_team_override_window",
+   "regimen_id": "ac",
+   "last_infusion": "2026-12-20",
+   "cycle_length": 21,
+   "override": [
+    6,
+    8
+   ],
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "flu_a",
+     "level": 0,
+     "label_key": "level.0",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": false
+    }
+   ],
+   "weather": [],
+   "expected": {
+    "2026-12-26": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2026-12-28": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2026-12-29": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "care"
+    },
+    "2026-12-31": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "care"
+    },
+    "2027-01-01": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "go"
+    }
+   }
+  },
+  {
+   "id": "unknown_regimen_cdc_default",
+   "regimen_id": "other",
+   "last_infusion": "2026-12-20",
+   "cycle_length": 21,
+   "override": null,
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "flu_a",
+     "level": 2,
+     "label_key": "level.2",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": false
+    }
+   ],
+   "weather": [],
+   "expected": {
+    "2026-12-26": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2026-12-27": {
+     "errands": "care",
+     "visits": "avoid",
+     "travel": "avoid"
+    },
+    "2027-01-03": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2027-01-05": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "care"
+    }
+   }
+  },
+  {
+   "id": "manual_flu_level_when_feed_missing",
+   "regimen_id": "ac",
+   "last_infusion": "2026-12-20",
+   "cycle_length": 21,
+   "override": null,
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "covid",
+     "level": null,
+     "label_key": "level.no_data",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": true
+    },
+    {
+     "virus": "flu_a",
+     "level": 3,
+     "label_key": "level.3",
+     "region": "Pennsylvania",
+     "week_end": null,
+     "source_id": "user_setting",
+     "set_by_user": true,
+     "stale": false
+    },
+    {
+     "virus": "rsv",
+     "level": null,
+     "label_key": "level.no_data",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": true
+    }
+   ],
+   "weather": [],
+   "expected": {
+    "2026-12-26": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2026-12-30": {
+     "errands": "avoid",
+     "visits": "avoid",
+     "travel": "avoid"
+    }
+   }
+  },
+  {
+   "id": "icy_day_hits_errands_and_travel",
+   "regimen_id": "ac",
+   "last_infusion": "2026-12-20",
+   "cycle_length": 21,
+   "override": null,
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "flu_a",
+     "level": 0,
+     "label_key": "level.0",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": false
+    }
+   ],
+   "weather": [
+    {
+     "date": "2026-12-26",
+     "temp_min_c": -4,
+     "temp_max_c": 1,
+     "precip_mm": 2.0
+    },
+    {
+     "date": "2026-12-27",
+     "temp_min_c": -4,
+     "temp_max_c": 1,
+     "precip_mm": 2.0
+    },
+    {
+     "date": "2026-12-28",
+     "temp_min_c": -6,
+     "temp_max_c": 0,
+     "precip_mm": 0.0
+    }
+   ],
+   "expected": {
+    "2026-12-26": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "care"
+    },
+    "2026-12-27": {
+     "errands": "care",
+     "visits": "go",
+     "travel": "avoid"
+    },
+    "2026-12-28": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "care"
+    }
+   }
+  },
+  {
+   "id": "no_community_data_nadir_alone",
+   "regimen_id": "ac",
+   "last_infusion": "2026-12-20",
+   "cycle_length": 21,
+   "override": null,
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "flu_a",
+     "level": null,
+     "label_key": "level.no_data",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": true
+    },
+    {
+     "virus": "covid",
+     "level": null,
+     "label_key": "level.no_data",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": true
+    },
+    {
+     "virus": "rsv",
+     "level": null,
+     "label_key": "level.no_data",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": true
+    }
+   ],
+   "weather": [],
+   "expected": {
+    "2026-12-26": {
+     "errands": "go",
+     "visits": "go",
+     "travel": "go"
+    },
+    "2026-12-30": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    }
+   }
+  },
+  {
+   "id": "infusion_day_in_range",
+   "regimen_id": "ac",
+   "last_infusion": "2026-12-26",
+   "cycle_length": 21,
+   "override": null,
+   "start_date": "2026-12-26",
+   "community": [
+    {
+     "virus": "flu_a",
+     "level": 4,
+     "label_key": "level.4",
+     "region": "Pennsylvania",
+     "week_end": "2026-12-12",
+     "source_id": "cdc_wastewater",
+     "set_by_user": false,
+     "stale": false
+    }
+   ],
+   "weather": [],
+   "expected": {
+    "2026-12-26": {
+     "errands": "care",
+     "visits": "care",
+     "travel": "avoid"
+    },
+    "2027-01-05": {
+     "errands": "avoid",
+     "visits": "avoid",
+     "travel": "avoid"
+    }
+   }
+  }
+ ]
+}
