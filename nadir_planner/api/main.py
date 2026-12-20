@@ -17,6 +17,7 @@ from nadir_planner.api.services.plan_service import (
     PlanService,
 )
 from nadir_planner.config.settings import Settings, get_settings, load_config, load_regimens
+from nadir_planner.data_sources.open_meteo import GeocodeUnavailable
 from nadir_planner.logger.custom_logger import get_logger
 
 log = get_logger("api")
@@ -62,6 +63,10 @@ def create_app(
     @app.exception_handler(LocationNotFoundError)
     async def _not_found(_: Request, __: LocationNotFoundError):
         return JSONResponse({"error": {"code": "location_not_found"}}, status_code=404)
+
+    @app.exception_handler(GeocodeUnavailable)
+    async def _geo_down(_: Request, __: GeocodeUnavailable):
+        return JSONResponse({"error": {"code": "location_service_unavailable"}}, status_code=503)
 
     @app.exception_handler(PlanInputError)
     async def _bad_input(_: Request, exc: PlanInputError):

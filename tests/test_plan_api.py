@@ -64,7 +64,8 @@ def test_infusion_older_than_60_days_422_but_60_ok(client):
 
 
 def test_short_cycle_with_old_infusion_wraps(client):
-    r = client.post("/api/v1/plan", json=body(last_infusion="2026-10-27", cycle_length_days=7))
+    r = client.post("/api/v1/plan", json=body(last_infusion="2026-10-27", cycle_length_days=7,
+                                              nadir_override={"start_day": 2, "end_day": 4}))
     assert r.status_code == 200 and r.json()["days"][0]["cycle_day"] == 60 % 7
 
 
@@ -127,10 +128,10 @@ def test_all_feeds_down_uses_snapshots_and_marks_stale(tmp_path):
     assert any(c["level"] is not None and c["stale"] for c in j["community"])
 
 
-def test_all_feeds_down_and_no_snapshot_degrades_not_errors(tmp_path):
-    # location is also unknown to the cache, so geocode is the only thing that can fail the request
+def test_all_feeds_down_and_no_snapshot_for_location_is_503_not_404(tmp_path):
     c = TestClient(make_app(tmp_path, transport=down_transport(), snapshots=False))
-    assert c.post("/api/v1/plan", json=body()).status_code == 404
+    r = c.post("/api/v1/plan", json=body())
+    assert r.status_code == 503 and r.json()["error"]["code"] == "location_service_unavailable"
 
 
 def test_snapshot_data_beats_manual_level_when_feeds_down(tmp_path):
@@ -209,3 +210,58 @@ def test_days_include_precautions_per_activity(client):
     nadir = j["days"][4]
     assert nadir["ratings"]["visits"] == "avoid"
     assert any(p["key"] == "precaution.postpone_or_delegate" for p in nadir["precautions"]["visits"])
+
+
+def test_regimen_window_that_does_not_fit_cycle_is_422_with_code(client):
+    r = client.post("/api/v1/plan", json=body(regimen_id="paclitaxel", cycle_length_days=7))
+    assert r.status_code == 422 and r.json()["error"]["code"] == "regimen_window_exceeds_cycle"
+    # but the care team's own days always work
+    ok = client.post("/api/v1/plan", json=body(regimen_id="paclitaxel", cycle_length_days=7,
+                                               nadir_override={"start_day": 3, "end_day": 5}))
+    assert ok.status_code == 200
+
+
+@pytest.mark.parametrize("regimen", ["ac", "docetaxel", "paclitaxel", "other"])
+@pytest.mark.parametrize("cycle", [7, 14, 21])
+def test_window_strip_matches_nadir_days_in_grid(client, regimen, cycle):
+    r = client.post("/api/v1/plan", json=body(regimen_id=regimen, cycle_length_days=cycle,
+                                              last_infusion="2026-12-22"))
+    if r.status_code == 422:
+        assert r.json()["error"]["code"] == "regimen_window_exceeds_cycle"
+        return
+    j = r.json()
+    nadir_dates = [d["date"] for d in j["days"] if d["phase"] == "nadir"]
+    w = j["nadir_window"]
+    if w is None:
+        assert nadir_dates == []
+        return
+    in_strip = [d["date"] for d in j["days"] if w["start_date"] <= d["date"] <= w["end_date"]]
+    assert in_strip and nadir_dates[: len(in_strip)] == in_strip  # strip names the first window; short cycles repeat it
+
+
+AMBIGUOUS_ZIP = {"results": [
+    {"id": 1, "name": "Paris", "latitude": 48.85, "longitude": 2.35, "country_code": "FR", "country": "France",
+     "admin1": "Île-de-France", "timezone": "Europe/Paris"},
+    {"id": 2, "name": "Addison", "latitude": 32.96, "longitude": -96.83, "country_code": "US",
+     "country": "United States", "admin1": "Texas", "timezone": "America/Chicago"}]}
+
+
+def test_ambiguous_zip_prefers_us_match(tmp_path):
+    import httpx
+
+    from tests.fixture_clients import handler
+
+    def h(req):
+        if "geocoding" in req.url.host and req.url.params["name"] == "75001":
+            return httpx.Response(200, json=AMBIGUOUS_ZIP)
+        return handler(req)
+
+    c = TestClient(make_app(tmp_path, transport=httpx.MockTransport(h)))
+    j = c.post("/api/v1/plan", json=body(location="75001")).json()
+    assert (j["location"]["name"], j["location"]["country_code"]) == ("Addison", "US")
+
+
+def test_geocoder_outage_is_503_not_location_not_found(tmp_path):
+    c = TestClient(make_app(tmp_path, transport=down_transport(), snapshots=False))
+    r = c.post("/api/v1/plan", json=body(location="Somewhere New"))
+    assert r.status_code == 503 and r.json()["error"]["code"] == "location_service_unavailable"

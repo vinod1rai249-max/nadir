@@ -9,7 +9,7 @@ from nadir_planner.api.models.request_models import PlanRequest
 from nadir_planner.config.settings import Regimen, load_guidance
 from nadir_planner.engine.calendar import build_days
 from nadir_planner.engine.community import apply_manual, us_levels, who_level
-from nadir_planner.engine.nadir import nadir_window_dates, resolve_window
+from nadir_planner.engine.nadir import WindowDoesNotFit, nadir_window_dates, resolve_window
 from nadir_planner.schemas.plan import (
     CommunityLevel,
     FeedFreshness,
@@ -45,6 +45,12 @@ class PlanService:
         if abs((req.start_date - self.clock().date()).days) > 1:
             raise PlanInputError("start_date_out_of_range")
 
+        override = (req.nadir_override.start_day, req.nadir_override.end_day) if req.nadir_override else None
+        try:
+            window = resolve_window(regimen, override, req.cycle_length_days)
+        except WindowDoesNotFit:
+            raise PlanInputError("regimen_window_exceeds_cycle") from None
+
         loc = self.clients.meteo.geocode(req.location)
         if loc is None:
             raise LocationNotFoundError
@@ -65,8 +71,6 @@ class PlanService:
             community = [c.model_copy(update={"stale": True}) if c.level is not None else c for c in community]
         community = apply_manual(community, req.manual_flu_level)
 
-        override = (req.nadir_override.start_day, req.nadir_override.end_day) if req.nadir_override else None
-        window = resolve_window(regimen, override)
         source_id = "care_team" if override else regimen.source_id
         days = build_days(req.start_date, req.last_infusion, req.cycle_length_days, window, community,
                           {w.date: w for w in weather}, self.cfg, source_id, load_guidance())

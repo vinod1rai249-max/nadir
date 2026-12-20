@@ -153,5 +153,9 @@
   "note.stale_data": "Some data is saved from earlier and may be out of date.",
   "note.manual_level_used": "A flu level you set is being used.",
   "units.temp_f": "{v}°F",
-  "units.temp_c": "{v}°C"
+  "units.temp_c": "{v}°C",
+  "state.err_geo_unavailable": "The place lookup is not available right now. Please try again in a few minutes.",
+  "state.err_window": "This regimen's typical low days do not fit a {n}-day cycle. Enter the low-count days your care team gave you.",
+  "state.err_update_cycle": "Please check your cycle details, for example the last infusion date.",
+  "calendar.place": "Showing data for {place}"
 }

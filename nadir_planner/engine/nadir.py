@@ -15,8 +15,19 @@ def cycle_day(last_infusion: date, d: date, cycle_length: int) -> int:
     return (d - last_infusion).days % cycle_length
 
 
-def resolve_window(regimen: Regimen, override: tuple[int, int] | None) -> tuple[int, int]:
-    return override if override else (regimen.nadir_start_day, regimen.nadir_end_day)
+class WindowDoesNotFit(Exception):
+    """The regimen's typical window does not occur inside this cycle length."""
+
+
+def resolve_window(regimen: Regimen, override: tuple[int, int] | None, cycle_length: int) -> tuple[int, int]:
+    """Care-team override wins. Otherwise clamp the regimen window to days 1..cycle_length-1
+    (day cycle_length is the next infusion day); raise if no day of it fits."""
+    if override:
+        return override
+    start, end = max(1, regimen.nadir_start_day), min(regimen.nadir_end_day, cycle_length - 1)
+    if start > end:
+        raise WindowDoesNotFit
+    return start, end
 
 
 def phase_for_day(cd: int, window: tuple[int, int], cycle_length: int, shoulder: int) -> Phase:

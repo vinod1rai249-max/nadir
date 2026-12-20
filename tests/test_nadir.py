@@ -32,7 +32,7 @@ def test_wrap_math_infusion_60_days_back_short_cycle():
 
 
 def test_ac_window_days_10_to_14_nadir():
-    w = resolve_window(R["ac"], None)
+    w = resolve_window(R["ac"], None, 21)
     assert w == (10, 14)
     assert [phase_for_day(d, w, 21, 3) for d in (10, 12, 14)] == ["nadir"] * 3
 
@@ -54,7 +54,7 @@ def test_shoulders_clamped_to_cycle():
 
 
 def test_override_beats_regimen():
-    assert resolve_window(R["ac"], (6, 8)) == (6, 8)
+    assert resolve_window(R["ac"], (6, 8), 21) == (6, 8)
 
 
 def test_day_zero_is_infusion_phase():
@@ -68,7 +68,7 @@ def test_maria_dec_30_is_nadir_day_10():
 
 
 def test_unknown_regimen_uses_cdc_default():
-    assert resolve_window(R["other"], None) == (7, 12)
+    assert resolve_window(R["other"], None, 21) == (7, 12)
 
 
 def test_nadir_window_dates_for_maria():
@@ -88,3 +88,15 @@ def test_nadir_window_dates_next_cycle_when_current_passed():
 @pytest.mark.parametrize("cd", range(21))
 def test_every_cycle_day_has_a_phase(cd):
     assert phase_for_day(cd, (10, 14), 21, 3) in {"infusion", "baseline", "lower", "nadir"}
+
+
+def test_window_clamped_to_cycle_and_never_includes_next_infusion_day():
+    from nadir_planner.engine.nadir import WindowDoesNotFit
+
+    assert resolve_window(R["ac"], None, 21) == (10, 14)
+    assert resolve_window(R["ac"], None, 14) == (10, 13)  # day 14 is the next infusion day
+    assert resolve_window(R["ac"], (6, 8), 14) == (6, 8)
+    with pytest.raises(WindowDoesNotFit):
+        resolve_window(R["paclitaxel"], None, 7)  # days 9-13 never occur in a 7-day cycle
+    with pytest.raises(WindowDoesNotFit):
+        resolve_window(R["ac"], None, 7)

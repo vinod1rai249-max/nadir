@@ -20,7 +20,7 @@ def run(case):
     ov = tuple(case["override"]) if case["override"] else None
     return build_days(
         date.fromisoformat(case["start_date"]), date.fromisoformat(case["last_infusion"]),
-        case["cycle_length"], resolve_window(reg, ov),
+        case["cycle_length"], resolve_window(reg, ov, case["cycle_length"]),
         [CommunityLevel(**c) for c in case["community"]],
         {date.fromisoformat(w["date"]): WeatherDay(**w) for w in case["weather"]},
         CFG, reg.source_id,

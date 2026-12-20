@@ -5,7 +5,7 @@ import { DayCell } from "../components/DayCell";
 import { Legend } from "../components/Legend";
 import { Button, Card, Spinner } from "../components/ui";
 import { formatDay } from "../dates";
-import { unitsForCountry } from "../format";
+import { errorKeyFor, isRetryable, unitsForCountry } from "../format";
 import { useT } from "../i18n/i18n";
 import { useCycleStore } from "../stores/cycle";
 import type { Activity, CommunityLevel } from "../types";
@@ -33,21 +33,21 @@ function VirusChip({ c }: { c: CommunityLevel }) {
 
 export default function Calendar() {
   const t = useT();
-  const { language: lang, demoEventDate, units, setCycle } = useCycleStore();
+  const { language: lang, demoEventDate, units, cycleLength, setCycle } = useCycleStore();
   const q = usePlan();
   const [activity, setActivity] = useState<Activity>("errands");
   const cc = q.data?.location.country_code;
   useEffect(() => { if (cc && unitsForCountry(cc) !== units) setCycle({ units: unitsForCountry(cc) }); }, [cc, units, setCycle]);
 
-  if (q.isPending) return <Spinner label={t("common.loading")} />;
-  if (q.isError) {
-    const code = q.error instanceof ApiError ? q.error.code : "network";
+  const code = q.error instanceof ApiError ? q.error.code : "network";
+  if (!q.data) {
+    if (q.isPending) return <Spinner label={t("common.loading")} />;
     return (
       <Card className="space-y-3">
         <h1 className="text-xl font-bold">{t("state.error_title")}</h1>
-        <p>{code === "location_not_found" ? t("setup.err_location") : t("state.offline")}</p>
+        <p role="alert">{t(errorKeyFor(code), { n: cycleLength })}</p>
         <div className="flex gap-2">
-          <Button onClick={() => q.refetch()}>{t("common.retry")}</Button>
+          {isRetryable(code) && <Button onClick={() => q.refetch()}>{t("common.retry")}</Button>}
           <Link to="/setup" className="inline-flex items-center rounded-lg border border-slate-400 bg-white px-4 font-semibold">{t("nav.setup")}</Link>
         </div>
       </Card>
@@ -58,6 +58,10 @@ export default function Calendar() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">{t("calendar.title")}</h1>
+      {q.isError && <p role="alert" className="rounded bg-amber-100 p-2 text-amber-950">{t(errorKeyFor(code), { n: cycleLength })}</p>}
+      <p className="text-sm text-slate-700">
+        {t("calendar.place", { place: [plan.location.name, plan.location.admin1, plan.location.country ?? plan.location.country_code].filter(Boolean).join(", ") })}
+      </p>
       <Card className="border-blue-800">
         <p className="font-bold">
           {w ? t("calendar.window", { start: formatDay(w.start_date, lang), end: formatDay(w.end_date, lang) }) : t("calendar.no_window")}

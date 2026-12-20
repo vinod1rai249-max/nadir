@@ -51,3 +51,16 @@ describe("format", () => {
     expect(renderReason(r, t, "en", "F").text).toContain("temp=25°F");
   });
 });
+
+import { errorKeyFor } from "./format";
+
+describe("errorKeyFor", () => {
+  it("maps API error codes to distinct messages", () => {
+    expect(errorKeyFor("location_not_found")).toBe("setup.err_location");
+    expect(errorKeyFor("location_service_unavailable")).toBe("state.err_geo_unavailable");
+    expect(errorKeyFor("regimen_window_exceeds_cycle")).toBe("state.err_window");
+    for (const c of ["invalid_input", "start_date_out_of_range", "unknown_regimen"]) expect(errorKeyFor(c)).toBe("state.err_update_cycle");
+    expect(errorKeyFor("network")).toBe("state.offline");
+    expect(errorKeyFor("http_error")).toBe("state.offline");
+  });
+});

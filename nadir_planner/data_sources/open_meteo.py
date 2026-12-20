@@ -18,6 +18,10 @@ class LocationNotFound(Exception):
     pass
 
 
+class GeocodeUnavailable(Exception):
+    """Geocoding feed failed and nothing was cached for this query."""
+
+
 class Location(BaseModel):
     name: str
     admin1: str | None = None
@@ -48,18 +52,24 @@ class OpenMeteoClient:
     def geocode(self, query: str) -> Location | None:
         query = query.strip()
 
+        is_zip = bool(re.fullmatch(r"\d{5}", query))
+
         def fetch():
-            r = self.http.get(GEOCODE_URL, params={"name": query, "count": 1, "language": "en", "format": "json"})
+            r = self.http.get(GEOCODE_URL, params={"name": query, "count": 10 if is_zip else 1,
+                                                  "language": "en", "format": "json"})
             r.raise_for_status()
             return r.json()
 
         res = self.cache.get_or_fetch(
             "geocode", query.lower(), self.ttls["geocode"], fetch, snapshot_key=f"geocode_{slug(query)}"
         )
+        if res.missing:
+            raise GeocodeUnavailable
         results = (res.value or {}).get("results") or []
         if not results:
             return None
-        r = results[0]
+        # a bare 5-digit query is a US ZIP: prefer a US match over a more populous foreign place
+        r = next((x for x in results if is_zip and x.get("country_code") == "US"), results[0])
         return Location(
             name=r["name"], admin1=r.get("admin1"), country_code=r["country_code"], country=r.get("country"),
             lat=r["latitude"], lon=r["longitude"], timezone=r.get("timezone", "UTC"),

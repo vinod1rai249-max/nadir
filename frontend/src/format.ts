@@ -41,3 +41,17 @@ export function renderReason(r: Reason, t: T, lang: Lang, units: Units): { text:
   for (const [k, v] of Object.entries(p)) if (v !== null && typeof v !== "boolean") params[k] = v;
   return { text: t(r.key, params), sourceId: r.source_id };
 }
+
+const UPDATE_CYCLE = new Set(["invalid_input", "start_date_out_of_range", "unknown_regimen"]);
+
+/** i18n key for an API error code; only genuine network/server failures claim "no connection". */
+export function errorKeyFor(code: string): string {
+  if (code === "location_not_found") return "setup.err_location";
+  if (code === "location_service_unavailable") return "state.err_geo_unavailable";
+  if (code === "regimen_window_exceeds_cycle") return "state.err_window";
+  if (UPDATE_CYCLE.has(code)) return "state.err_update_cycle";
+  return "state.offline";
+}
+
+export const isRetryable = (code: string): boolean =>
+  !["location_not_found", "regimen_window_exceeds_cycle", ...UPDATE_CYCLE].includes(code);
