@@ -45,6 +45,7 @@ class DayPlan(BaseModel):
     ratings: dict[Activity, Rating]
     reasons: list[Reason]
     better_day: dict[Activity, date | None]
+    precautions: dict[Activity, list[Reason]] = Field(default_factory=dict)
 
 
 DISCLAIMER = (

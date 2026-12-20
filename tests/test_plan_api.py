@@ -199,3 +199,13 @@ def test_root_redirects_and_spa_fallback(tmp_path):
 
 def test_openapi_documents_disclaimer(client):
     assert "disclaimer" in str(client.get("/openapi.json").json()["components"]["schemas"]["PlanResponse"])
+
+
+def test_days_include_precautions_per_activity(client):
+    j = client.post("/api/v1/plan", json=body()).json()
+    for day in j["days"]:
+        assert set(day["precautions"]) == {"errands", "visits", "travel"}
+        assert all(2 <= len(v) <= 4 for v in day["precautions"].values())
+    nadir = j["days"][4]
+    assert nadir["ratings"]["visits"] == "avoid"
+    assert any(p["key"] == "precaution.postpone_or_delegate" for p in nadir["precautions"]["visits"])

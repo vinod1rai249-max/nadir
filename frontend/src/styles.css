@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+html { font-size: 18px; }
+body { background: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif; }
+:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+a, button, select, input, [role="tab"] { min-height: 44px; }
+.btn-inline { min-height: 0; }

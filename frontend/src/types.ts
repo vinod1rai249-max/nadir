@@ -16,6 +16,7 @@ export interface DayWeather { temp_min_c: number; temp_max_c: number; precip_mm:
 export interface DayPlan {
   date: string; cycle_day: number; phase: Phase; weather: DayWeather | null;
   ratings: Record<Activity, Rating>; reasons: Reason[]; better_day: Record<Activity, string | null>;
+  precautions: Record<Activity, Reason[]>;
 }
 
 export interface FeedFreshness { fetched_at: string | null; from_cache: boolean; stale: boolean }

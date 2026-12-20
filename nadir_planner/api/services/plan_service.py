@@ -6,7 +6,7 @@ from datetime import datetime
 
 from nadir_planner.api.dependencies import Clients
 from nadir_planner.api.models.request_models import PlanRequest
-from nadir_planner.config.settings import Regimen
+from nadir_planner.config.settings import Regimen, load_guidance
 from nadir_planner.engine.calendar import build_days
 from nadir_planner.engine.community import apply_manual, us_levels, who_level
 from nadir_planner.engine.nadir import nadir_window_dates, resolve_window
@@ -69,7 +69,7 @@ class PlanService:
         window = resolve_window(regimen, override)
         source_id = "care_team" if override else regimen.source_id
         days = build_days(req.start_date, req.last_infusion, req.cycle_length_days, window, community,
-                          {w.date: w for w in weather}, self.cfg, source_id)
+                          {w.date: w for w in weather}, self.cfg, source_id, load_guidance())
         dates = nadir_window_dates(req.last_infusion, req.start_date, window, req.cycle_length_days)
 
         notes = []
