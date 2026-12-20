@@ -1,0 +1,201 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from nadir_planner.api.main import create_app
+from nadir_planner.config.settings import Settings
+from nadir_planner.data_sources.cache import FeedCache
+from tests.fixture_clients import PINNED_NOW, down_transport, make_clients
+
+DISCLAIMER_START = "Nadir is a planning and education tool. It is not medical advice"
+TODAY = PINNED_NOW.date()
+
+
+def make_app(tmp_path, transport=None, snapshots=True, dist=False):
+    if dist:
+        (tmp_path / "dist" / "assets").mkdir(parents=True)
+        (tmp_path / "dist" / "index.html").write_text("<html>app</html>")
+        (tmp_path / "dist" / "assets" / "x.js").write_text("console.log(1)")
+    s = Settings(data_dir=tmp_path / "data", frontend_dist=tmp_path / "dist")
+    if not snapshots:
+        s.snapshot_dir = tmp_path / "nosnap"
+    clock = lambda: PINNED_NOW
+    cache = FeedCache(s.data_dir, s.snapshot_dir, clock)
+    return create_app(s, clock=clock, clients=make_clients(cache, transport))
+
+
+def body(**over):
+    b = {"regimen_id": "ac", "last_infusion": "2026-12-20", "cycle_length_days": 21, "location": "19104",
+         "start_date": TODAY.isoformat(), "gcsf": False}
+    b.update(over)
+    return b
+
+
+@pytest.fixture
+def client(tmp_path):
+    return TestClient(make_app(tmp_path))
+
+
+def test_plan_returns_14_days_with_disclaimer_verbatim(client):
+    r = client.post("/api/v1/plan", json=body())
+    assert r.status_code == 200
+    j = r.json()
+    assert len(j["days"]) == 14 and j["days"][0]["date"] == "2026-12-26"
+    assert j["disclaimer"].startswith(DISCLAIMER_START) and "100.4°F (38°C)" in j["disclaimer"]
+    assert j["location"]["name"] == "Philadelphia" and j["location"]["admin1"] == "Pennsylvania"
+    assert j["nadir_window"] == {"start_date": "2026-12-30", "end_date": "2027-01-03",
+                                 "source_id": "davis_doxorubicin"}
+    assert {c["virus"] for c in j["community"]} == {"covid", "flu_a", "rsv"}
+    assert j["days"][4]["phase"] == "nadir" and j["days"][0]["weather"] is not None
+    assert j["days"][12]["weather"] is None  # beyond forecast fixture range
+
+
+def test_infusion_in_future_422(client):
+    assert client.post("/api/v1/plan", json=body(last_infusion="2026-12-27")).status_code == 422
+
+
+def test_infusion_on_start_date_is_day_zero(client):
+    j = client.post("/api/v1/plan", json=body(last_infusion="2026-12-26")).json()
+    assert j["days"][0]["phase"] == "infusion" and j["days"][0]["cycle_day"] == 0
+
+
+def test_infusion_older_than_60_days_422_but_60_ok(client):
+    assert client.post("/api/v1/plan", json=body(last_infusion="2026-10-26")).status_code == 422
+    assert client.post("/api/v1/plan", json=body(last_infusion="2026-10-27")).status_code == 200
+
+
+def test_short_cycle_with_old_infusion_wraps(client):
+    r = client.post("/api/v1/plan", json=body(last_infusion="2026-10-27", cycle_length_days=7))
+    assert r.status_code == 200 and r.json()["days"][0]["cycle_day"] == 60 % 7
+
+
+def test_start_date_outside_today_pm1_422(client):
+    assert client.post("/api/v1/plan", json=body(start_date="2026-12-29")).status_code == 422
+    assert client.post("/api/v1/plan", json=body(start_date="2026-12-24")).status_code == 422
+    assert client.post("/api/v1/plan", json=body(start_date="2026-12-27")).status_code == 200
+    assert client.post("/api/v1/plan", json=body(start_date="2026-12-25")).status_code == 200
+
+
+@pytest.mark.parametrize("n", [6, 43])
+def test_cycle_length_bounds_422(client, n):
+    assert client.post("/api/v1/plan", json=body(cycle_length_days=n)).status_code == 422
+
+
+@pytest.mark.parametrize("ov", [{"start_day": 5, "end_day": 30}, {"start_day": 9, "end_day": 5},
+                                {"start_day": 0, "end_day": 5}])
+def test_override_out_of_range_422(client, ov):
+    assert client.post("/api/v1/plan", json=body(nadir_override=ov)).status_code == 422
+
+
+def test_override_wins(client):
+    j = client.post("/api/v1/plan", json=body(nadir_override={"start_day": 6, "end_day": 8})).json()
+    assert [d["phase"] for d in j["days"][:3]] == ["nadir"] * 3
+    assert j["nadir_window"]["source_id"] == "care_team"
+
+
+def test_unknown_regimen_422(client):
+    assert client.post("/api/v1/plan", json=body(regimen_id="nope")).status_code == 422
+
+
+def test_unknown_location_returns_location_not_found(client):
+    r = client.post("/api/v1/plan", json=body(location="zzzzqqxx"))
+    assert r.status_code == 404 and r.json()["error"]["code"] == "location_not_found"
+
+
+def test_unicode_overlong_and_blank_location(client):
+    assert client.post("/api/v1/plan", json=body(location="दिल्ली")).status_code == 404
+    assert client.post("/api/v1/plan", json=body(location="x" * 101)).status_code == 422
+    assert client.post("/api/v1/plan", json=body(location="   ")).status_code == 422
+
+
+def test_us_location_uses_cdc_non_us_uses_flunet(client):
+    us = client.post("/api/v1/plan", json=body()).json()
+    assert {c["source_id"] for c in us["community"]} == {"cdc_wastewater"}
+    assert set(us["data_freshness"]) >= {"cdc_wastewater", "open_meteo"}
+    india = client.post("/api/v1/plan", json=body(location="Delhi", regimen_id="docetaxel",
+                                                  last_infusion="2026-12-22")).json()
+    assert [c["virus"] for c in india["community"]] == ["flu"]
+    assert india["community"][0]["source_id"] == "who_flunet" and india["community"][0]["level"] in (1, 2, 3)
+    assert "who_flunet" in india["data_freshness"]
+
+
+def test_all_feeds_down_uses_snapshots_and_marks_stale(tmp_path):
+    c = TestClient(make_app(tmp_path, transport=down_transport()))
+    r = c.post("/api/v1/plan", json=body())
+    assert r.status_code == 200
+    j = r.json()
+    assert "stale_data" in j["notes"] and j["data_freshness"]["cdc_wastewater"]["stale"] is True
+    assert any(c["level"] is not None and c["stale"] for c in j["community"])
+
+
+def test_all_feeds_down_and_no_snapshot_degrades_not_errors(tmp_path):
+    # location is also unknown to the cache, so geocode is the only thing that can fail the request
+    c = TestClient(make_app(tmp_path, transport=down_transport(), snapshots=False))
+    assert c.post("/api/v1/plan", json=body()).status_code == 404
+
+
+def test_snapshot_data_beats_manual_level_when_feeds_down(tmp_path):
+    c = TestClient(make_app(tmp_path, transport=down_transport()))
+    j = c.post("/api/v1/plan", json=body(location="Delhi", regimen_id="docetaxel", last_infusion="2026-12-22",
+                                         manual_flu_level="a_lot")).json()
+    flu = j["community"][0]
+    assert flu["level"] in (1, 2, 3) and not flu["set_by_user"] and flu["stale"]
+    assert "manual_level_used" not in j["notes"]
+
+
+def test_manual_level_used_when_feed_has_no_recent_data(tmp_path):
+    import httpx
+
+    from tests.fixture_clients import fx, handler
+
+    def empty_flunet(req):
+        if "who.int" in req.url.host:
+            return httpx.Response(200, text=fx("flunet_empty.csv"))
+        return handler(req)
+
+    c = TestClient(make_app(tmp_path, transport=httpx.MockTransport(empty_flunet), snapshots=False))
+    base = body(location="Delhi", regimen_id="docetaxel", last_infusion="2026-12-22")
+    none = c.post("/api/v1/plan", json=base).json()
+    assert none["community"][0]["level"] is None
+    assert any(r["key"] == "reason.community_unavailable" for r in none["days"][0]["reasons"])
+    j = c.post("/api/v1/plan", json={**base, "manual_flu_level": "a_lot"}).json()
+    assert j["community"][0]["level"] == 3 and j["community"][0]["set_by_user"]
+    assert "manual_level_used" in j["notes"]
+
+
+def test_gcsf_adds_note_not_rating_change(client):
+    a = client.post("/api/v1/plan", json=body(gcsf=False)).json()
+    b = client.post("/api/v1/plan", json=body(gcsf=True)).json()
+    assert [d["ratings"] for d in a["days"]] == [d["ratings"] for d in b["days"]]
+    assert "gcsf_note" in b["notes"] and "gcsf_note" not in a["notes"]
+
+
+def test_request_body_not_logged(tmp_path, capsys):
+    c = TestClient(make_app(tmp_path))
+    c.post("/api/v1/plan", json=body(location="SECRETCITY123", last_infusion="2026-12-18"))
+    out = capsys.readouterr().out
+    assert '"/api/v1/plan"' in out and "SECRETCITY123" not in out and "2026-12-18" not in out
+
+
+def test_regimens_sources_health_endpoints(client):
+    reg = client.get("/api/v1/regimens").json()
+    assert {r["id"] for r in reg} == {"ac", "docetaxel", "paclitaxel", "other"}
+    assert all(r["source_id"] and r["default_cycle_length_days"] == 21 for r in reg)
+    src = client.get("/api/v1/sources").json()
+    assert any(s["id"] == "cdc_wastewater" and s["url"].startswith("https://") for s in src)
+    client.post("/api/v1/plan", json=body())
+    h = client.get("/api/v1/health").json()
+    assert h["status"] == "ok" and "cdc_wastewater" in h["feeds"]
+
+
+def test_root_redirects_and_spa_fallback(tmp_path):
+    c = TestClient(make_app(tmp_path, dist=True))
+    r = c.get("/", follow_redirects=False)
+    assert r.status_code in (302, 307) and r.headers["location"].endswith("/app/")
+    assert "app" in c.get("/app/").text
+    assert "app" in c.get("/app/day/2026-12-30").text
+    assert c.get("/app/assets/x.js").text == "console.log(1)"
+    assert "[project]" not in c.get("/app/%2e%2e/%2e%2e/pyproject.toml").text  # traversal never leaks a file
+
+
+def test_openapi_documents_disclaimer(client):
+    assert "disclaimer" in str(client.get("/openapi.json").json()["components"]["schemas"]["PlanResponse"])

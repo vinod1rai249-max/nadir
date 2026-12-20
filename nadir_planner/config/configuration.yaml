@@ -40,3 +40,4 @@ sources:
   who_flunet: {title: "WHO FluNet", url: "https://www.who.int/toolkits/flunet", used_for: "Flu activity outside the US"}
   open_meteo: {title: "Open-Meteo Forecast and Geocoding", url: "https://open-meteo.com/en/docs", used_for: "14-day weather, location lookup"}
   user_setting: {title: "Level set by you", url: "", used_for: "Manual flu level when no recent data is available"}
+  care_team: {title: "Your care team's instructions", url: "", used_for: "Low-count days you entered yourself"}

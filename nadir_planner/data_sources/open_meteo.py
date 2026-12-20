@@ -8,7 +8,7 @@ import httpx
 from pydantic import BaseModel
 
 from nadir_planner.config.settings import load_config
-from nadir_planner.data_sources.cache import FeedCache
+from nadir_planner.data_sources.cache import CacheResult, FeedCache
 
 GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
@@ -22,6 +22,7 @@ class Location(BaseModel):
     name: str
     admin1: str | None = None
     country_code: str
+    country: str | None = None
     lat: float
     lon: float
     timezone: str
@@ -60,11 +61,14 @@ class OpenMeteoClient:
             return None
         r = results[0]
         return Location(
-            name=r["name"], admin1=r.get("admin1"), country_code=r["country_code"],
+            name=r["name"], admin1=r.get("admin1"), country_code=r["country_code"], country=r.get("country"),
             lat=r["latitude"], lon=r["longitude"], timezone=r.get("timezone", "UTC"),
         )
 
     def forecast(self, loc: Location) -> list[WeatherDay]:
+        return self.forecast_result(loc)[0]
+
+    def forecast_result(self, loc: Location) -> tuple[list[WeatherDay], CacheResult]:
         def fetch():
             r = self.http.get(FORECAST_URL, params={
                 "latitude": loc.lat, "longitude": loc.lon, "timezone": "auto", "forecast_days": 16,
@@ -77,7 +81,7 @@ class OpenMeteoClient:
             "forecast", f"{loc.lat:.2f},{loc.lon:.2f}", self.ttls["forecast"], fetch,
             snapshot_key=f"forecast_{slug(loc.name)}",
         )
-        return self.parse_forecast(res.value) if res.value else []
+        return (self.parse_forecast(res.value) if res.value else []), res
 
     @staticmethod
     def parse_forecast(raw: dict) -> list[WeatherDay]:

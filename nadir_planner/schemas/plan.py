@@ -45,3 +45,60 @@ class DayPlan(BaseModel):
     ratings: dict[Activity, Rating]
     reasons: list[Reason]
     better_day: dict[Activity, date | None]
+
+
+DISCLAIMER = (
+    "Nadir is a planning and education tool. It is not medical advice and does not diagnose, treat or "
+    "predict your blood counts. Low-immunity days are estimated from typical patterns and may differ for you. "
+    "Always follow your oncology care team's instructions. If you have a temperature of 100.4°F (38°C) or "
+    "higher, or feel unwell, call your care team right away. In an emergency, call your local emergency number."
+)
+
+
+class LocationOut(BaseModel):
+    name: str
+    admin1: str | None = None
+    country_code: str
+    country: str | None = None
+    lat: float
+    lon: float
+    timezone: str
+
+
+class NadirWindow(BaseModel):
+    start_date: date
+    end_date: date
+    source_id: str
+
+
+class FeedFreshness(BaseModel):
+    fetched_at: str | None = None
+    from_cache: bool
+    stale: bool
+
+
+class PlanResponse(BaseModel):
+    location: LocationOut
+    nadir_window: NadirWindow | None = None
+    community: list[CommunityLevel]
+    days: list[DayPlan]
+    notes: list[str] = Field(default_factory=list)
+    data_freshness: dict[str, FeedFreshness]
+    disclaimer: str = DISCLAIMER
+
+
+class RegimenOut(BaseModel):
+    id: str
+    label_key: str
+    default_cycle_length_days: int
+    nadir_start_day: int
+    nadir_end_day: int
+    source_id: str
+
+
+class SourceOut(BaseModel):
+    id: str
+    title: str
+    url: str
+    accessed: str
+    used_for: str
