@@ -1,0 +1,9 @@
+.git
+.venv
+data
+frontend/node_modules
+frontend/test-results
+.superpowers
+tests
+docs
+__pycache__

@@ -1,0 +1,6 @@
+# Typical neutrophil low windows in cycle days (day 0 = infusion). Display rule, not a clinical claim.
+regimens:
+  - {id: ac, label_key: regimen.ac, cycle_length_days: 21, nadir_start_day: 10, nadir_end_day: 14, source_id: davis_doxorubicin}
+  - {id: docetaxel, label_key: regimen.docetaxel, cycle_length_days: 21, nadir_start_day: 5, nadir_end_day: 10, source_id: fda_docetaxel}
+  - {id: paclitaxel, label_key: regimen.paclitaxel, cycle_length_days: 21, nadir_start_day: 9, nadir_end_day: 13, source_id: pfizer_paclitaxel}
+  - {id: other, label_key: regimen.other, cycle_length_days: 21, nadir_start_day: 7, nadir_end_day: 12, source_id: cdc_preventing}

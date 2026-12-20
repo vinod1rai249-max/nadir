@@ -1,0 +1,34 @@
+engine:
+  shoulder_days: 3          # lower-immunity days each side of the window (builder's call)
+  stale_days: 21            # data older than this before start_date counts as missing
+  icy_precip_mm: 0.5
+  better_day_radius: 5
+  phase_points: {baseline: 0, infusion: 0, lower: 1, nadir: 2}
+  community_points: {0: 0, 1: 0, 2: 1, 3: 2, 4: 2}
+  icy_points: 1
+  thresholds:               # min points for care / avoid
+    errands: {care: 2, avoid: 4}
+    visits: {care: 2, avoid: 3}
+    travel: {care: 1, avoid: 2}
+cache_ttl_s:
+  geocode: 2592000          # 30 days
+  forecast: 3600            # 1 hour
+  cdc: 21600                # 6 hours
+  flunet: 43200             # 12 hours
+cdc_cutoffs: {}             # filled in Task 7 from the CDC state page
+sources:
+  oncolink_neutropenia: {title: "OncoLink: All About Neutropenia", url: "https://www.oncolink.org/support/side-effects/low-blood-counts/all-about-neutropenia", used_for: "General nadir timing and precautions"}
+  oncolink_fever: {title: "OncoLink: Neutropenic Fever", url: "https://www.oncolink.org/cancer-treatment/hospital-helpers/oncologic-emergencies/neutropenic-fever", used_for: "Fever rule"}
+  cdc_neutropenia: {title: "CDC: Neutropenia and Risk for Infection", url: "https://www.cdc.gov/cancer-preventing-infections/patients/neutropenia.html", used_for: "Precautions"}
+  cdc_preventing: {title: "CDC: Preventing Infections in Cancer Patients", url: "https://www.cdc.gov/cancer/features/preventing-infections.html", used_for: "Default window days 7 to 12"}
+  cdc_flu_cancer: {title: "CDC: Flu and People with Cancer", url: "https://cdc.gov/flu/highrisk/flu-cancer.html", used_for: "Flu risk guidance"}
+  kuderer_2006: {title: "Kuderer et al., Cancer 2006 (febrile neutropenia outcomes)", url: "https://doi.org/10.1002/cncr.21847", used_for: "Impact figures"}
+  fda_docetaxel: {title: "Docetaxel FDA label", url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/020449s079lbl.pdf", used_for: "Docetaxel window days 5 to 10"}
+  pfizer_paclitaxel: {title: "Paclitaxel prescribing information, Pfizer", url: "https://www.pfizermedical.com/paclitaxel/warnings", used_for: "Paclitaxel window days 9 to 13"}
+  davis_doxorubicin: {title: "Davis's Drug Guide: doxorubicin", url: "https://www.unboundmedicine.com/washingtonmanual/view/Davis-Drug-Guide/110849/all/DOXOrubicin_hydrochloride", used_for: "Doxorubicin-containing window days 10 to 14"}
+  fda_neulasta: {title: "Neulasta (pegfilgrastim) FDA label", url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/125031s210lbl.pdf", used_for: "G-CSF note"}
+  pmc_pegfilgrastim: {title: "ANC trajectory with pegfilgrastim, Cancer Chemother Pharmacol 2016", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4819939", used_for: "G-CSF note"}
+  cdc_wastewater: {title: "CDC Wastewater Viral Activity Level (atcp-73re)", url: "https://catalog.data.gov/dataset/cdc-wastewater-viral-activity-level-for-sars-cov-2-influenza-a-and-rsv", used_for: "US COVID, flu A and RSV levels"}
+  cdc_wastewater_state: {title: "CDC State/Territory Wastewater Data", url: "https://cdc.gov/wastewater/respiratory-viruses/state.html", used_for: "Level cutoffs"}
+  who_flunet: {title: "WHO FluNet", url: "https://www.who.int/toolkits/flunet", used_for: "Flu activity outside the US"}
+  open_meteo: {title: "Open-Meteo Forecast and Geocoding", url: "https://open-meteo.com/en/docs", used_for: "14-day weather, location lookup"}
