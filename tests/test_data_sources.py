@@ -169,3 +169,62 @@ def test_geocode_cached_30_days(tmp_path):
 
 def test_geocode_unicode_query(tmp_path):
     assert meteo(tmp_path).geocode("दिल्ली") is None
+
+
+# ---- cdc wastewater ----
+from nadir_planner.data_sources.cdc_wastewater import CdcWastewaterClient
+
+
+def cdc(tmp_path, seen=None, fail=False):
+    def handler(req: httpx.Request) -> httpx.Response:
+        if seen is not None:
+            seen.append(req)
+        if fail:
+            raise httpx.ConnectError("down")
+        where = req.url.params.get("$where", "")
+        return httpx.Response(200, text=fx("cdc_empty.json" if "Nowhere" in where else "cdc_pa.json"))
+
+    cache = make_cache(tmp_path)
+    return CdcWastewaterClient(httpx.Client(transport=httpx.MockTransport(handler)), cache), cache
+
+
+def test_cdc_parses_three_pathogens(tmp_path):
+    rows, _ = cdc(tmp_path)[0].state_readings("Pennsylvania")
+    assert {r.pathogen for r in rows} == {"covid", "flu_a", "rsv"}
+    assert max(r.week_end for r in rows).isoformat() == "2026-12-12"
+    assert all(r.state == "Pennsylvania" and r.site_wval >= 0 for r in rows)
+
+
+def test_cdc_drops_rows_without_wval(tmp_path):
+    rows = CdcWastewaterClient.parse(
+        [{"state_territory": "X", "site_wval": "", "week_end": "2026-12-12", "pathogen_target": "RSV"},
+         {"state_territory": "X", "week_end": "2026-12-12", "pathogen_target": "RSV"},
+         {"state_territory": "X", "site_wval": "1.5", "week_end": "2026-12-12", "pathogen_target": "RSV"},
+         {"state_territory": "X", "site_wval": "2", "week_end": "2026-12-12", "pathogen_target": "Other"}]
+    )
+    assert len(rows) == 1 and rows[0].site_wval == 1.5
+
+
+def test_cdc_empty_state_returns_empty_list(tmp_path):
+    rows, res = cdc(tmp_path)[0].state_readings("Nowhere")
+    assert rows == [] and not res.missing
+
+
+def test_cdc_query_uses_state_filter(tmp_path):
+    seen: list = []
+    cdc(tmp_path, seen)[0].state_readings("Pennsylvania")
+    where = seen[0].url.params["$where"]
+    assert "state_territory='Pennsylvania'" in where and "week_end >" in where
+
+
+def test_cdc_state_name_with_quote_is_escaped(tmp_path):
+    seen: list = []
+    cdc(tmp_path, seen)[0].state_readings("O'Neill")
+    assert "O''Neill" in seen[0].url.params["$where"]
+
+
+def test_cdc_fallback_to_snapshot_marks_stale(tmp_path):
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: (_ for _ in ()).throw(httpx.ConnectError("x"))))
+    cache = make_cache(tmp_path, snapshots={"cdc_pennsylvania": json.loads(fx("cdc_pa.json"))})
+    rows, res = CdcWastewaterClient(http, cache).state_readings("Pennsylvania")
+    assert rows and res.stale
