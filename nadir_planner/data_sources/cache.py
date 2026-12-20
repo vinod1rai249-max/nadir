@@ -32,6 +32,12 @@ class FeedCache:
         self.data_dir = Path(data_dir)
         self.snapshot_dir = Path(snapshot_dir)
         self.clock = clock
+        # outcome counters per feed, for /api/v1/health: counts only, never queries or values
+        self.stats: dict[str, dict[str, int]] = {}
+
+    def _count(self, feed: str, outcome: str) -> None:
+        counts = self.stats.setdefault(feed, {})
+        counts[outcome] = counts.get(outcome, 0) + 1
 
     def _path(self, feed: str, key: str) -> Path:
         digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:32]
@@ -66,6 +72,7 @@ class FeedCache:
         path = self._path(feed, key)
         cached = self._read(path)
         if cached and ttl_s > 0 and now - cached[1] < timedelta(seconds=ttl_s):
+            self._count(feed, "cache_hit")
             return CacheResult(cached[0], cached[1], True, False)
         try:
             value = fetch()
@@ -73,11 +80,15 @@ class FeedCache:
             GLOBAL_LOGGER.warning("feed_failed", feed=feed, error=type(exc).__name__)
         else:
             self._write(path, value, now)
+            self._count(feed, "live")
             return CacheResult(value, now, False, False)
         if cached:
+            self._count(feed, "stale_cache")
             return CacheResult(cached[0], cached[1], True, True)
         if snapshot_key:
             snap = self._read(self.snapshot_dir / f"{snapshot_key}.json")
             if snap:
+                self._count(feed, "snapshot")
                 return CacheResult(snap[0], snap[1], True, True)
+        self._count(feed, "missing")
         return CacheResult(None, None, False, True, missing=True)

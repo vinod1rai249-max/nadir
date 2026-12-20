@@ -275,3 +275,29 @@ def test_flunet_snapshot_fallback(tmp_path):
 
 def test_flunet_garbage_csv_returns_empty():
     assert WhoFluNetClient.parse("<html>nope</html>") == []
+
+
+# ---- feed counters (shown on /api/v1/health; counts only, never queries or values) ----
+def test_cache_counts_each_outcome_by_feed(tmp_path):
+    clock = Clock()
+    c = make_cache(tmp_path, clock, snapshots={"cdc_pa": ["snap"]})
+    c.get_or_fetch("cdc", "PA", 3600, lambda: [1])  # live
+    c.get_or_fetch("cdc", "PA", 3600, failing)  # fresh cache hit (no fetch)
+    clock.now += timedelta(hours=5)
+    c.get_or_fetch("cdc", "PA", 3600, failing)  # stale cache fallback
+    c.get_or_fetch("cdc", "TX", 3600, failing, snapshot_key="cdc_pa")  # snapshot fallback
+    c.get_or_fetch("cdc", "OH", 3600, failing)  # nothing available
+    assert c.stats["cdc"] == {"live": 1, "cache_hit": 1, "stale_cache": 1, "snapshot": 1, "missing": 1}
+
+
+def test_cache_stats_start_empty_and_are_per_feed(tmp_path):
+    c = make_cache(tmp_path)
+    assert c.stats == {}
+    c.get_or_fetch("forecast", "x", 3600, lambda: 1)
+    assert set(c.stats) == {"forecast"}
+
+
+def test_stats_never_contain_the_query(tmp_path):
+    c = make_cache(tmp_path)
+    c.get_or_fetch("geocode", "SECRETCITY", 3600, lambda: 1)
+    assert "SECRETCITY" not in repr(c.stats)

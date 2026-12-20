@@ -102,10 +102,17 @@ cd frontend && npx playwright install chromium && npm run test:e2e   # desktop +
 
 No test touches the network or the real clock. Playwright starts `tests/nadir_server.py` (the real app with fixture feeds, server clock pinned to 2026-12-26) and pins the browser clock to the same day. Golden calendar cases live in `scenarios/calendar_cases.json` (the equivalent of the reference repo's `benchmarks/`).
 
+## Monitoring
+
+- `GET /api/v1/health` returns `status`, the last fetch time per feed and `feed_stats`: counters per feed (`geocode`, `forecast`, `cdc`, `flunet`) for `live`, `cache_hit`, `stale_cache`, `snapshot` and `missing` outcomes. They are counts only, never queries or values, and reset when the process restarts. A growing `snapshot` or `missing` count means a public feed is failing and the app is running on its fallbacks.
+- `uv run python scripts/check_deployment.py https://<service>.onrender.com` checks health, the UI, and a demo plan end to end. Stale feed data is a warning, any other problem is a failure (exit code 1). Run it after warming the URL and before judging.
+- For uptime alerts, point a free external monitor (for example UptimeRobot) at `/api/v1/health` with a 5-minute interval. This also keeps the free Render instance warm.
+- Render's own health check uses the same path (`render.yaml`).
+
 ## Security and limitations
 
 - No accounts, no database, no server-side storage of patient data. The cycle lives in the browser; share links carry it in the URL fragment (never sent to the server) and never include the phone number. Anyone with a share link can see that plan.
-- Not medical advice: no lab values, ANC prediction, dosing or G-CSF advice. Ratings use "typical pattern" wording and fever always routes to the care team.
+- Not medical advice: no lab values, ANC prediction, dosing or G-CSF advice. Ratings use "typical pattern" wording and fever always routes to the care team. A test (`frontend/src/i18n/wording.test.ts`) fails the build if any shown text in any language claims a diagnosis, dose, prediction or that a day is "safe".
 - Wastewater data is weekly and lags; FluNet is national and lab-based, so it is less precise than CDC state data. Data older than 21 days counts as missing and is shown as "No recent data".
 - Future infusions are assumed to stay on schedule. Windows that do not fit the chosen cycle length (for example paclitaxel on a 7-day cycle) ask the person to enter their care team's days.
 - Hindi text still needs native-speaker review (English is shown beneath Hindi on the fever card and disclaimer).
@@ -119,9 +126,9 @@ See the section below, updated at each checkpoint with the commands actually run
 
 | Check | Command | Result (Dec 20, 2026, Windows 11) |
 | --- | --- | --- |
-| Python tests | `uv run pytest -q` | 197 passed |
+| Python tests | `uv run pytest -q` | 207 passed |
 | Lint | `uv run ruff check .` | clean |
-| Frontend unit tests | `cd frontend && npm test` | 62 passed |
+| Frontend unit tests | `cd frontend && npm test` | 65 passed |
 | Frontend typecheck and build | `cd frontend && npm run build` | clean |
 | Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npm run test:e2e` | 38 passed (19 desktop, 19 mobile) |
 | Container contents | clean venv from `requirements.txt` + `nadir_planner/` + `frontend/dist`, run with uvicorn | `/api/v1/health` ok, `/app/` 200 |

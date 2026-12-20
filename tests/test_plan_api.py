@@ -290,3 +290,20 @@ def test_response_includes_the_whole_cycle_phase_strip(client):
 def test_cycle_strip_follows_a_care_team_override(client):
     j = client.post("/api/v1/plan", json=body(nadir_override={"start_day": 6, "end_day": 8})).json()
     assert [i for i, p in enumerate(j["cycle"]["phases"]) if p == "nadir"] == [6, 7, 8]
+
+
+def test_health_reports_feed_outcome_counters(client):
+    assert client.get("/api/v1/health").json()["feed_stats"] == {}
+    client.post("/api/v1/plan", json=body())
+    client.post("/api/v1/plan", json=body())  # second call is served from the cache
+    stats = client.get("/api/v1/health").json()["feed_stats"]
+    assert stats["geocode"]["live"] == 1 and stats["geocode"]["cache_hit"] >= 1
+    assert stats["cdc"]["live"] == 1 and stats["forecast"]["live"] == 1
+
+
+def test_health_counts_snapshot_fallbacks_when_feeds_are_down(tmp_path):
+    c = TestClient(make_app(tmp_path, transport=down_transport()))
+    c.post("/api/v1/plan", json=body())
+    stats = c.get("/api/v1/health").json()["feed_stats"]
+    assert stats["cdc"]["snapshot"] == 1 and "live" not in stats["cdc"]
+    assert "19104" not in str(stats)

@@ -28,4 +28,8 @@ def sources(request: Request) -> list[SourceOut]:
 
 @router.get("/health")
 def health(request: Request) -> dict:
-    return {"status": "ok", "version": __version__, "feeds": dict(request.app.state.service.last_fetch)}
+    service = request.app.state.service
+    return {
+        "status": "ok", "version": __version__, "feeds": dict(service.last_fetch),
+        "feed_stats": {feed: dict(counts) for feed, counts in service.clients.meteo.cache.stats.items()},
+    }
