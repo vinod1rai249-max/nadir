@@ -1,5 +1,5 @@
 import { Ban, CircleCheck, TriangleAlert } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { useT } from "../i18n/i18n";
 import type { Rating } from "../types";
 
@@ -13,8 +13,8 @@ export function Button({ variant = "primary", className = "", ...p }: ButtonHTML
   return <button {...p} className={base + v + " " + className} />;
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={"rounded-xl bg-white border border-slate-300 p-4 " + className}>{children}</section>;
+export function Card({ children, className = "", ...rest }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
+  return <section {...rest} className={"rounded-xl bg-white border border-slate-300 p-4 " + className}>{children}</section>;
 }
 
 const RATING_STYLE: Record<Rating, { cls: string; Icon: typeof CircleCheck }> = {

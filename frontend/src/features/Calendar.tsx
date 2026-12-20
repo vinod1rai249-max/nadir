@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { DayCell } from "../components/DayCell";
 import { Legend } from "../components/Legend";
+import { ShareDialog } from "../components/ShareDialog";
 import { Button, Card, Spinner } from "../components/ui";
 import { formatDay } from "../dates";
 import { errorKeyFor, isRetryable, unitsForCountry } from "../format";
@@ -91,6 +92,7 @@ export default function Calendar() {
         ))}
       </Tabs.Root>
       <p className="text-sm text-slate-700">{t("calendar.tap_day")}</p>
+      <ShareDialog />
       <Legend />
     </div>
   );

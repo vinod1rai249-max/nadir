@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Toaster } from "sonner";
 import { useEffect } from "react";
 import { useT } from "../i18n/i18n";
 import { useCycleStore } from "../stores/cycle";
@@ -7,6 +8,7 @@ import { Button } from "./ui";
 
 export function Shell() {
   const t = useT();
+  const readOnly = useLocation().pathname === "/shared";
   const { language, demo, setCycle, exitDemo } = useCycleStore();
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   const nav = "rounded px-2 py-2 underline-offset-4 hover:underline aria-[current=page]:font-bold";
@@ -15,8 +17,8 @@ export function Shell() {
       <header className="flex flex-wrap items-center justify-between gap-2 py-3">
         <Link to="/" className="text-xl font-extrabold text-blue-900">{t("app.name")}</Link>
         <nav className="flex flex-wrap items-center gap-1" aria-label="Main">
-          <NavLink to="/" end className={nav}>{t("nav.home")}</NavLink>
-          <NavLink to="/setup" className={nav}>{t("nav.setup")}</NavLink>
+          {!readOnly && <NavLink to="/" end className={nav}>{t("nav.home")}</NavLink>}
+          {!readOnly && <NavLink to="/setup" className={nav}>{t("nav.setup")}</NavLink>}
           <NavLink to="/sources" className={nav}>{t("nav.sources")}</NavLink>
           <Button variant="secondary" onClick={() => setCycle({ language: language === "en" ? "hi" : "en" })}>
             {t("nav.language")}
@@ -31,6 +33,7 @@ export function Shell() {
       )}
       <main className="flex-1"><Outlet /></main>
       <FeverButton />
+      <Toaster position="top-center" />
     </div>
   );
 }

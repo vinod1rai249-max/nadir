@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
+import CaregiverView from "./features/CaregiverView";
 import Calendar from "./features/Calendar";
 import DayDetail from "./features/DayDetail";
 import FeverPlan from "./features/FeverPlan";
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/setup" element={<Setup />} />
         <Route path="/fever" element={<FeverPlan />} />
         <Route path="/sources" element={<Sources />} />
+        <Route path="/shared" element={<CaregiverView />} />
         <Route element={<RequireCycle />}>
           <Route path="/" element={<Calendar />} />
           <Route path="/day/:date" element={<DayDetail />} />
