@@ -2,7 +2,7 @@ import { Printer } from "lucide-react";
 import { Button, Spinner } from "../components/ui";
 import { formatDay, formatWeekday } from "../dates";
 import { feverThreshold } from "../format";
-import { useT } from "../i18n/i18n";
+import { tEn, useIsTranslated, useT } from "../i18n/i18n";
 import { useCycleStore } from "../stores/cycle";
 import type { Activity } from "../types";
 import { usePlan } from "../usePlan";
@@ -14,6 +14,7 @@ const SHORT_SOURCES = ["oncolink_neutropenia", "oncolink_fever", "cdc_preventing
 export default function PrintPlan() {
   const t = useT();
   const { language: lang, units, phone, firstName } = useCycleStore();
+  const translated = useIsTranslated();
   const q = usePlan();
   const src = useSources();
   if (!q.data) return q.isPending ? <Spinner label={t("common.loading")} /> : <p role="alert">{t("state.error_title")}</p>;
@@ -51,6 +52,12 @@ export default function PrintPlan() {
         <p>{src.data?.filter((s) => SHORT_SOURCES.includes(s.id)).map((s) => `${s.title} (${s.url})`).join("; ")}</p>
         <p>{t("sources.window_note")}</p>
         <p><strong>{t("disclaimer.text")}</strong></p>
+        {translated && (
+          <div lang="en">
+            <p>{tEn("fever.rule", { threshold: feverThreshold(units) })} {tEn("fever.call_now")}</p>
+            <p><strong>{tEn("disclaimer.text")}</strong></p>
+          </div>
+        )}
       </article>
     </div>
   );

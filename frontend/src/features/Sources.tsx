@@ -1,5 +1,6 @@
 import { Card } from "../components/ui";
-import { useT, tEn } from "../i18n/i18n";
+import { localeFor } from "../i18n/registry";
+import { useT, tEn, useIsTranslated } from "../i18n/i18n";
 import { useCycleStore } from "../stores/cycle";
 import { usePlan } from "../usePlan";
 import { useSources } from "./SourceLink";
@@ -7,6 +8,7 @@ import { useSources } from "./SourceLink";
 export default function Sources() {
   const t = useT();
   const language = useCycleStore((s) => s.language);
+  const translated = useIsTranslated();
   const src = useSources();
   const plan = usePlan();
   return (
@@ -15,7 +17,7 @@ export default function Sources() {
       <Card className="border-blue-800">
         <h2 className="font-bold">{t("disclaimer.title")}</h2>
         <p>{t("disclaimer.text")}</p>
-        {language === "hi" && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
+        {translated && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
       </Card>
       <p>{t("sources.window_note")}</p>
       {plan.data && (
@@ -24,7 +26,7 @@ export default function Sources() {
           <ul className="space-y-1">
             {Object.entries(plan.data.data_freshness).map(([feed, f]) => (
               <li key={feed}>
-                <span className="font-semibold">{feed}</span>: {f.fetched_at ? t("sources.fetched", { when: new Date(f.fetched_at).toLocaleString(language === "hi" ? "hi-IN" : "en-US") }) : "—"}
+                <span className="font-semibold">{feed}</span>: {f.fetched_at ? t("sources.fetched", { when: new Date(f.fetched_at).toLocaleString(localeFor(language)) }) : "—"}
                 {f.stale && <strong> · {t("sources.stale")}</strong>}
               </li>
             ))}

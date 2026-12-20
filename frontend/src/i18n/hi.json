@@ -6,7 +6,6 @@
   "nav.sources": "स्रोत",
   "nav.print": "योजना प्रिंट करें",
   "nav.share": "देखभाल करने वाले को भेजें",
-  "nav.language": "English",
   "common.back": "वापस",
   "common.save": "सहेजें",
   "common.cancel": "रद्द करें",
@@ -162,5 +161,10 @@
   "share.err_offline": "योजना लोड नहीं हो सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
   "state.err_offline_nodata": "कनेक्शन नहीं है, और दिखाने के लिए कोई सहेजी हुई योजना नहीं है।",
   "setup.err_name": "नाम 40 अक्षरों या उससे कम का होना चाहिए",
-  "setup.err_phone": "फ़ोन नंबर 30 अक्षरों या उससे कम का होना चाहिए"
+  "setup.err_phone": "फ़ोन नंबर 30 अक्षरों या उससे कम का होना चाहिए",
+  "meta.name": "हिन्दी",
+  "meta.locale": "hi-IN",
+  "meta.reviewed": "false",
+  "lang.label": "भाषा",
+  "lang.beta": "बीटा, मशीन अनुवाद"
 }

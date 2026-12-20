@@ -7,7 +7,7 @@ import { Legend } from "../components/Legend";
 import { Button, Card, RatingBadge, Spinner } from "../components/ui";
 import { formatDay, formatLong, toIsoDate } from "../dates";
 import { caregiverErrorKey, caregiverStartDate, renderReason, unitsForCountry } from "../format";
-import { tEn, useT } from "../i18n/i18n";
+import { tEn, useIsTranslated, useT } from "../i18n/i18n";
 import { useCycleStore, type CycleFields } from "../stores/cycle";
 import type { Activity } from "../types";
 import { ApiError } from "../types";
@@ -23,6 +23,7 @@ export default function CaregiverView() {
   const { hash } = useLocation();
   const shared = useMemo(() => decodeShare(hash), [hash]);
   const { language, units, setCycle, enterSharedView, exitSharedView } = useCycleStore();
+  const translated = useIsTranslated();
   const fields: CycleFields | null = shared && {
     regimenId: shared.regimenId, lastInfusion: shared.lastInfusion, cycleLength: shared.cycleLength,
     overrideStart: shared.overrideStart, overrideEnd: shared.overrideEnd, location: shared.location,
@@ -102,7 +103,7 @@ export default function CaregiverView() {
       <Card className="border-blue-800">
         <h2 className="font-bold">{t("disclaimer.title")}</h2>
         <p>{t("disclaimer.text")}</p>
-        {language === "hi" && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
+        {translated && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
       </Card>
       <Link to="/welcome" className="inline-flex underline">{t("share.get_own")}</Link>
     </div>

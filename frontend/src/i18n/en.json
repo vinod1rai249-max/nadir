@@ -6,7 +6,6 @@
   "nav.sources": "Sources",
   "nav.print": "Print plan",
   "nav.share": "Share with caregiver",
-  "nav.language": "हिन्दी",
   "common.back": "Back",
   "common.save": "Save",
   "common.cancel": "Cancel",
@@ -162,5 +161,10 @@
   "share.err_offline": "Could not load the plan. Check your connection and try again.",
   "state.err_offline_nodata": "No connection, and there is no saved plan to show.",
   "setup.err_name": "Name must be 40 characters or fewer",
-  "setup.err_phone": "Phone number must be 30 characters or fewer"
+  "setup.err_phone": "Phone number must be 30 characters or fewer",
+  "meta.name": "English",
+  "meta.locale": "en-US",
+  "meta.reviewed": "true",
+  "lang.label": "Language",
+  "lang.beta": "Beta, machine-translated"
 }

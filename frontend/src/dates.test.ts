@@ -15,3 +15,13 @@ describe("dates", () => {
     expect(formatDay("2026-12-30", "hi")).toMatch(/30/);
   });
 });
+
+describe("dates in more languages", () => {
+  it("formats Spanish dates with the language's locale", () => {
+    expect(formatDay("2026-12-30", "es")).toMatch(/30/);
+    expect(formatDay("2026-12-30", "es")).not.toBe(formatDay("2026-12-30", "en"));
+  });
+  it("an unknown language falls back to English formatting", () => {
+    expect(formatDay("2026-12-30", "xx")).toBe("Dec 30");
+  });
+});

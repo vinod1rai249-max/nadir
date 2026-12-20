@@ -1,12 +1,13 @@
 import { Phone } from "lucide-react";
 import { Card } from "../components/ui";
 import { feverThreshold } from "../format";
-import { tEn, useT } from "../i18n/i18n";
+import { tEn, useIsTranslated, useT } from "../i18n/i18n";
 import { useCycleStore } from "../stores/cycle";
 
 export default function FeverPlan() {
   const t = useT();
-  const { phone, units, language } = useCycleStore();
+  const { phone, units } = useCycleStore();
+  const translated = useIsTranslated();
   const threshold = feverThreshold(units);
   const tel = phone.replace(/[^\d+]/g, "");
   return (
@@ -15,7 +16,7 @@ export default function FeverPlan() {
       <Card className="border-red-700">
         <p className="text-lg font-bold">{t("fever.rule", { threshold })}</p>
         <p className="mt-2 text-xl font-extrabold">{t("fever.call_now")}</p>
-        {language === "hi" && (
+        {translated && (
           <div lang="en" className="mt-3 border-t pt-3">
             <p className="font-bold">{tEn("fever.rule", { threshold })}</p>
             <p className="font-extrabold">{tEn("fever.call_now")}</p>
@@ -35,7 +36,7 @@ export default function FeverPlan() {
         <ul className="list-disc pl-5"><li>{t("fever.ready_1")}</li><li>{t("fever.ready_2")}</li><li>{t("fever.ready_3")}</li></ul>
       </Card>
       <p>{t("fever.emergency")}</p>
-      {language === "hi" && <p lang="en">{tEn("fever.emergency")}</p>}
+      {translated && <p lang="en">{tEn("fever.emergency")}</p>}
     </div>
   );
 }

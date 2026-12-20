@@ -1,13 +1,14 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { useEffect } from "react";
-import { useT } from "../i18n/i18n";
+import { useIsBeta, useT } from "../i18n/i18n";
+import { LANGUAGES } from "../i18n/registry";
 import { useCycleStore } from "../stores/cycle";
 import { FeverButton } from "./FeverButton";
-import { Button } from "./ui";
 
 export function Shell() {
   const t = useT();
+  const beta = useIsBeta();
   const readOnly = useLocation().pathname === "/shared";
   const { language, demo, setCycle, exitDemo } = useCycleStore();
   useEffect(() => { document.documentElement.lang = language; }, [language]);
@@ -20,9 +21,15 @@ export function Shell() {
           {!readOnly && <NavLink to="/" end className={nav}>{t("nav.home")}</NavLink>}
           {!readOnly && <NavLink to="/setup" className={nav}>{t("nav.setup")}</NavLink>}
           <NavLink to="/sources" className={nav}>{t("nav.sources")}</NavLink>
-          <Button variant="secondary" onClick={() => setCycle({ language: language === "en" ? "hi" : "en" })}>
-            {t("nav.language")}
-          </Button>
+          <select
+            aria-label={t("lang.label")}
+            value={language}
+            onChange={(e) => setCycle({ language: e.target.value })}
+            className="rounded-lg border border-slate-400 bg-white px-2 py-2 font-semibold"
+          >
+            {LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
+          </select>
+          {beta && <span className="rounded bg-amber-100 px-2 py-1 text-sm font-semibold text-amber-950">{t("lang.beta")}</span>}
         </nav>
       </header>
       {demo && (

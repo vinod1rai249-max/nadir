@@ -124,3 +124,14 @@ describe("corrupt persisted settings", () => {
     expect(useCycleStore.getState().language).toBe("en");
   });
 });
+
+describe("any registered language is accepted from storage", () => {
+  it("keeps es and still coerces unknown values", async () => {
+    localStorage.setItem("nadir-cycle", JSON.stringify({ version: 1, state: { language: "es" } }));
+    await useCycleStore.persist.rehydrate();
+    expect(useCycleStore.getState().language).toBe("es");
+    localStorage.setItem("nadir-cycle", JSON.stringify({ version: 1, state: { language: "xx" } }));
+    await useCycleStore.persist.rehydrate();
+    expect(useCycleStore.getState().language).toBe("en");
+  });
+});

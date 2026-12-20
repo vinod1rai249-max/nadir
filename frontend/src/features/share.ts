@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { CycleFields } from "../stores/cycle";
 import type { Lang } from "../dates";
+import { isLang } from "../i18n/registry";
 
 export const MAX_FRAGMENT = 2000;
 
@@ -14,7 +15,7 @@ const schema = z.object({
   gcsf: z.boolean(),
   manualFluLevel: z.enum(["low", "some", "a_lot"]).nullable(),
   firstName: z.string().max(40),
-  language: z.enum(["en", "hi"]),
+  language: z.string().refine(isLang),
   updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).strict();
 

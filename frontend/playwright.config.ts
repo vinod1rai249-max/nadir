@@ -24,7 +24,7 @@ export default defineConfig({
       : "uv run python tests/nadir_server.py 8765",
     cwd: "..",
     url: "http://127.0.0.1:8765/api/v1/health",
-    timeout: 60000,
+    timeout: 180000, // generous: Python imports are slow on a busy Windows machine
     reuseExistingServer: false,
   },
 });

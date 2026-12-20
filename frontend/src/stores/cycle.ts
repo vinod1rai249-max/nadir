@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { addDays, toIsoDate, type Lang } from "../dates";
+import { DEFAULT_LANG, isLang } from "../i18n/registry";
 
 export type Units = "F" | "C";
 export type DemoKind = "maria" | "delhi";
@@ -98,7 +99,7 @@ export const useCycleStore = create<CycleState & Actions>()(
         const p = (persisted ?? {}) as Partial<CycleState>;
         return {
           ...current, ...p,
-          language: p.language === "hi" ? "hi" : "en",
+          language: isLang(p.language) ? p.language : DEFAULT_LANG,
           units: p.units === "C" ? "C" : "F",
           real: null,
         };

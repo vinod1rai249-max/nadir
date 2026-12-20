@@ -40,3 +40,10 @@ describe("share link", () => {
     expect(decodeShare("#d=" + "A".repeat(5000))).toBeNull();
   });
 });
+
+describe("share link languages", () => {
+  it("round-trips any registered language and rejects unknown ones", () => {
+    expect(decodeShare(encodeShare({ ...base, language: "es" }))?.language).toBe("es");
+    expect(decodeShare(encodeShare({ ...base, language: "xx" }))).toBeNull();
+  });
+});

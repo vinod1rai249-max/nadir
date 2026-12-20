@@ -1,4 +1,7 @@
-export type Lang = "en" | "hi";
+import { localeFor } from "./i18n/registry";
+
+/** A language code that has a json file in src/i18n/. */
+export type Lang = string;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -18,7 +21,7 @@ export function addDays(iso: string, n: number): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
-const locale = (l: Lang) => (l === "hi" ? "hi-IN" : "en-US");
+const locale = (l: Lang) => localeFor(l);
 
 export function formatDay(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(locale(lang), { month: "short", day: "numeric", timeZone: "UTC" }).format(parse(iso));

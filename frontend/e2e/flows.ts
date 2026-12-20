@@ -14,6 +14,10 @@ const sharedCycle = (over: Record<string, unknown> = {}) => ({
 });
 const shareLink = (c: object) => `/app/shared#d=${Buffer.from(JSON.stringify(c)).toString("base64url")}`;
 
+const seedStore = (page: Page, state: Record<string, unknown>) =>
+  page.addInitScript((st) => localStorage.setItem("nadir-cycle", JSON.stringify({ version: 1, state: st })), state);
+const MARIA_STATE = { regimenId: "ac", lastInfusion: "2026-12-20", cycleLength: 21, location: "19104", acknowledged: true };
+
 async function startMaria(page: Page) {
   await open(page);
   await page.getByRole("button", { name: /Try demo patient/ }).click();
@@ -142,7 +146,7 @@ export function registerFlows(label: string) {
       await page.clock.setFixedTime(PINNED);
       await page.goto(shareLink(sharedCycle({ language: "hi" })));
       await expect(page.getByRole("heading", { name: "आपके अगले 14 दिन" })).toBeVisible();
-      await page.getByRole("button", { name: "English" }).click();
+      await page.getByRole("combobox").selectOption("en");
       await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
       await page.waitForTimeout(600);
       await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible(); // did not snap back
@@ -177,6 +181,56 @@ export function registerFlows(label: string) {
       await page.getByRole("button", { name: "Show my 14 days" }).click();
       await expect(page.getByRole("alert").filter({ hasText: /name/i })).toBeVisible();
       await expect(page.getByRole("alert").filter({ hasText: /number|phone/i })).toBeVisible();
+    });
+
+    test("language dropdown is built from the language files and marks unreviewed ones as beta", async ({ page }) => {
+      await open(page, "/app/welcome");
+      const select = page.getByRole("combobox");
+      await expect(select.locator("option")).toHaveText(["English", "Español", "हिन्दी"]);
+      await expect(page.getByText("Beta, machine-translated")).toHaveCount(0); // English is reviewed
+      await select.selectOption("es");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Qué días parecen de menor riesgo en este ciclo?");
+      await expect(page.getByText("Beta, traducción automática")).toBeVisible();
+      await select.selectOption("hi");
+      await expect(page.getByText("बीटा, मशीन अनुवाद")).toBeVisible();
+      await select.selectOption("en");
+      await expect(page.getByText(/^Beta/)).toHaveCount(0);
+    });
+
+    test("translated screens always show the English disclaimer and fever card beneath", async ({ page }) => {
+      await seedStore(page, { ...MARIA_STATE, language: "es" });
+      await open(page, "/app/welcome");
+      await expect(page.getByText("Beta, traducción automática")).toBeVisible();
+      await expect(page.getByText(/No es un consejo médico|no es un consejo médico/).first()).toBeVisible();
+      await expect(page.locator('[lang="en"]').getByText(/It is not medical advice and does not diagnose/)).toBeVisible();
+      await page.goto("/app/fever");
+      await expect(page.getByRole("heading", { name: "Plan para la fiebre" })).toBeVisible();
+      await expect(page.locator('[lang="en"]').getByText(/Call your care team now/)).toBeVisible();
+      await expect(page.locator('[lang="en"]').getByText(/100\.4°F \(38°C\)/)).toBeVisible();
+      await page.goto("/app/sources");
+      await expect(page.locator('[lang="en"]').getByText(/It is not medical advice and does not diagnose/)).toBeVisible();
+    });
+
+    test("print plan in Spanish keeps the English disclaimer and fever rule and still fits one page", async ({ page }) => {
+      await seedStore(page, { ...MARIA_STATE, language: "es" });
+      await open(page, "/app/print");
+      await expect(page.locator('article [lang="en"]').getByText(/It is not medical advice and does not diagnose/)).toBeVisible();
+      await expect(page.locator('article [lang="en"]').getByText(/Call your care team now/)).toBeVisible();
+      await page.emulateMedia({ media: "print" });
+      const pdf = await page.pdf({ preferCSSPageSize: true, format: "Letter" });
+      expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(1);
+    });
+
+    test("no WCAG violations in Spanish on the calendar and fever screens", async ({ page }) => {
+      await seedStore(page, { ...MARIA_STATE, language: "es" });
+      await open(page);
+      await expect(page.getByRole("heading", { name: "Tus próximos 14 días" })).toBeVisible();
+      for (const where of ["/app/", "/app/fever"]) {
+        if (where !== "/app/") await page.goto(where);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(r.violations.map((v) => `${where}: ${v.id}`)).toEqual([]);
+      }
     });
 
     test("keyboard-only core flow", async ({ page }) => {
