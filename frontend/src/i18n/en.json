@@ -21,7 +21,7 @@
   "welcome.understand": "I understand",
   "welcome.demo_maria": "Try demo patient (Maria, Philadelphia)",
   "welcome.demo_delhi": "Try Delhi demo (हिन्दी)",
-  "welcome.privacy": "No account. Your cycle is saved only on this device.",
+  "welcome.privacy": "No account. Your cycle is saved only on this device and is sent to our server only to build your plan, not stored.",
   "setup.title": "Your cycle",
   "setup.regimen": "Chemo regimen",
   "setup.last_infusion": "Last infusion date",
@@ -180,7 +180,7 @@
   "today.tab_14d": "14d",
   "today.tab_cycle": "Cycle",
   "chart.title": "Exposure score by day",
-  "chart.note": "A display score from typical patterns (0 to {max}), not a probability of infection. The icon on each bar is the strictest of your three activities.",
+  "chart.note": "A display score from typical patterns (0 to {max}), not a probability of infection. The three icons on each bar are your activities: errands, visits and travel, top to bottom.",
   "chart.nadir_window": "Nadir window",
   "chart.aria": "Exposure score chart, {from} to {to}",
   "chart.cycle_note": "Cycle view shows the typical phase of each day. Virus levels and weather are added for the next 14 days only.",
@@ -197,5 +197,9 @@
   "day.score_total": "Score {total} of {max}",
   "day.score_none": "No exposure points this day",
   "settings.title": "Settings",
-  "settings.more": "More"
+  "settings.more": "More",
+  "welcome.short_notice": "A planning tool, not medical advice. A fever of 100.4°F (38°C) or higher: call your care team right away. Full notice below.",
+  "setup.privacy_note": "To build your plan, your cycle dates and place go to our server, which does not keep them, and the place to Open-Meteo to find the weather.",
+  "common.waking": "Waking up the free server. This can take about a minute. Your plan will appear when it is ready.",
+  "chart.activity_icon": "{activity}: {rating}"
 }

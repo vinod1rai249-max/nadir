@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
-import { barHeightPct, nadirSpan, wavePath, worstRating } from "../chart";
+import { barHeightPct, nadirSpan, wavePath } from "../chart";
 import { dayOfMonth, formatWeekday } from "../dates";
 import { useT } from "../i18n/i18n";
 import { useCycleStore } from "../stores/cycle";
-import type { DayPlan, Phase } from "../types";
+import type { Activity, DayPlan, Phase } from "../types";
 import { RATING_STYLE } from "./ui";
 
-const ICON_H = 28, PLOT_H = 144, LABEL_H = 48;
+const ICON_H = 44, PLOT_H = 144, LABEL_H = 48;
+const ACTIVITIES: Activity[] = ["errands", "visits", "travel"];
 
 /** 14-day (or 7-day) exposure bars with a wave over the tops and the nadir window shaded. Bars link to the day. */
 export function RiskChart({ days, selected }: { days: DayPlan[]; selected?: string }) {
@@ -28,12 +29,15 @@ export function RiskChart({ days, selected }: { days: DayPlan[]; selected?: stri
       </svg>
       <div className="relative z-10 grid h-full" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {days.map((d, i) => {
-          const rating = worstRating(d.ratings);
-          const { text, Icon } = RATING_STYLE[rating];
           return (
             <Link key={d.date} to={`/day/${d.date}`}
               className={`flex flex-col items-center rounded-xl ${selected === d.date ? "bg-black/10" : ""}`} style={{ minHeight: 0 }}>
-              <span className={`flex items-center justify-center ${text}`} style={{ height: ICON_H }}><Icon aria-hidden size={16} /></span>
+              <span className="flex flex-col items-center justify-center gap-px" style={{ height: ICON_H }}>
+                {ACTIVITIES.map((a) => {
+                  const { text, Icon } = RATING_STYLE[d.ratings[a]];
+                  return <span key={a} data-activity={a} className={text}><Icon aria-hidden size={12} /></span>;
+                })}
+              </span>
               <span className="flex w-full items-end justify-center" style={{ height: PLOT_H }}>
                 <span className="w-3/5 rounded-t-xl bg-ink" style={{ height: `${barHeightPct(d.exposure.total, d.exposure.max)}%` }} />
               </span>
@@ -42,7 +46,7 @@ export function RiskChart({ days, selected }: { days: DayPlan[]; selected?: stri
                 <span>{formatWeekday(d.date, lang)}</span>
                 <span className="num text-sm">{dayOfMonth(d.date)}</span>
               </span>
-              <span className="sr-only">: {t(`phase.${d.phase}`)}, {t("day.score_total", { total: d.exposure.total, max: d.exposure.max })}, {t(`rating.${rating}`)}</span>
+              <span className="sr-only">: {t(`phase.${d.phase}`)}, {t("day.score_total", { total: d.exposure.total, max: d.exposure.max })}, {ACTIVITIES.map((a) => `${t(`activity.${a}`)} ${t(`rating.${d.ratings[a]}`)}`).join(", ")}</span>
             </Link>
           );
         })}

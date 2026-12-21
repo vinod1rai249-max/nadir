@@ -250,7 +250,7 @@ export function registerFlows(label: string) {
       await expect(page.getByText(/°F/).first()).toBeVisible();
       const bars = page.locator('a[href^="/app/day/"]');
       await expect(bars).toHaveCount(14);
-      await expect(bars.first().locator("svg")).toHaveCount(1); // every bar carries an icon, not colour alone
+      await expect(bars.first().locator("svg")).toHaveCount(3); // every bar carries one icon per activity, not colour alone
       await page.getByRole("tab", { name: "7d" }).click();
       await expect(bars).toHaveCount(7);
       await page.getByRole("tab", { name: "14d" }).click();
@@ -283,6 +283,39 @@ export function registerFlows(label: string) {
       const nums = pcts.map((x) => parseInt(x, 10));
       expect(nums.length).toBeGreaterThanOrEqual(2);
       expect(nums.reduce((a, b) => a + b, 0)).toBe(100); // phase 2 + community 2 of 4 = 50% + 50%
+    });
+
+    test("the demo button is visible on the first screen without scrolling, with a short notice above it", async ({ page }) => {
+      await open(page, "/app/welcome");
+      await expect(page.getByRole("button", { name: /Try demo patient/ })).toBeInViewport();
+      await expect(page.getByRole("button", { name: /Try Delhi demo/ })).toBeAttached();
+      await expect(page.getByTestId("short-notice")).toContainText(/not medical advice/i);
+      await expect(page.getByTestId("short-notice")).toContainText(/100\.4°F \(38°C\)/);
+      await expect(page.getByText(/It is not medical advice and does not diagnose/)).toBeVisible(); // full notice still on the page
+    });
+
+    test("each chart bar shows all three activities, not only the strictest", async ({ page }) => {
+      await startMaria(page);
+      const bar = page.getByRole("link", { name: /30.*Likely lowest/ });
+      await expect(bar.locator("[data-activity]")).toHaveCount(3);
+      await expect(page.getByText(/errands, visits and travel, top to bottom/i)).toBeVisible();
+    });
+
+    test("a slow first load tells the person the free server is waking up", async ({ page }) => {
+      await seedStore(page, MARIA_STATE);
+      await page.route("**/api/v1/plan", async (route) => { await new Promise((r) => setTimeout(r, 4500)); await route.continue(); });
+      await open(page);
+      await expect(page.getByTestId("wake-notice")).toBeVisible({ timeout: 4400 });
+      await expect(page.getByTestId("wake-notice")).toContainText(/about a minute/i);
+      await expect(page.getByText("Day 6 of 21")).toBeVisible({ timeout: 15000 });
+      await expect(page.getByTestId("wake-notice")).toHaveCount(0);
+    });
+
+    test("privacy lines say what is sent to the server and to Open-Meteo", async ({ page }) => {
+      await open(page, "/app/welcome");
+      await expect(page.getByText(/sent to our server only to build your plan/i)).toBeVisible();
+      await page.goto("/app/setup");
+      await expect(page.getByText(/place to Open-Meteo/i)).toBeVisible();
     });
 
     test("keyboard-only core flow", async ({ page }) => {

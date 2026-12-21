@@ -80,6 +80,7 @@ export default function Setup() {
           <input type="text" className={field} placeholder={t("setup.location_hint")} {...register("location")} />
           {err(errors.location?.message)}
         </label>
+        <p className="text-sm text-mute">{t("setup.privacy_note")}</p>
         <label className="flex items-center gap-2">
           <input type="checkbox" className="h-5 w-5" checked={showOverride} onChange={(e) => setShowOverride(e.target.checked)} />
           {t("setup.override_toggle")}

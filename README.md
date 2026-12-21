@@ -2,6 +2,8 @@
 
 Nadir estimates the days of a chemo cycle when immunity is typically lowest, overlays local flu, COVID and RSV activity plus cold weather, and shows which days look lower-risk for errands, visits and travel. Every rating comes with the two to four facts behind it, each with its source and date.
 
+**Live demo: https://nadir-yax4.onrender.com/app/** (free host: the first visit after idle can take about a minute; the app tells you while it wakes up).
+
 Entry for the CodeTheCure Winter Hackathon (Devpost), category Patient Experience & Support. Submission deadline: Jan 6, 2027, 10:30 IST.
 
 > Nadir is a planning and education tool. It is not medical advice and does not diagnose, treat or predict your blood counts. Low-immunity days are estimated from typical patterns and may differ for you. Always follow your oncology care team's instructions. If you have a temperature of 100.4°F (38°C) or higher, or feel unwell, call your care team right away. In an emergency, call your local emergency number.
@@ -12,10 +14,10 @@ Entry for the CodeTheCure Winter Hackathon (Devpost), category Patient Experienc
 ## What it does
 
 1. Enter your regimen, last infusion date, cycle length and city or ZIP. No account; the cycle is saved only in your browser.
-2. See 14 days with a rating per activity (Go, Go with care, Avoid if you can), the likely low-immunity window, and three virus chips with the week they cover.
+2. See 14 days with a rating per activity (Go, Go with care, Avoid if you can) shown as three icons on each day, the likely low-immunity window, and three virus chips with the week they cover.
 3. Tap a day for the "Why" list (facts with sources), precautions linked to OncoLink and CDC pages, and a better day nearby.
 4. A fever plan is always one tap away (100.4°F / 38°C, call your care team now, saved after-hours number).
-5. Share a read-only caregiver link, print a one-page plan for the oncology visit, switch between English and Hindi. A Philadelphia demo patient and a Delhi demo (Hindi) are one click from the welcome screen.
+5. Share a read-only caregiver link, print a one-page plan for the oncology visit, switch between English, Spanish and Hindi (Spanish and Hindi are machine-translated and marked beta). A Philadelphia demo patient and a Delhi demo (Hindi) are one click from the welcome screen.
 
 ## Architecture
 
@@ -32,7 +34,7 @@ flowchart LR
   S -- "14 DayPlans" --> B
 ```
 
-The browser sends the cycle with every request; the server never stores or logs it (only path, status and duration are logged). The engine has no I/O. Feeds fall back in this order: fresh cache, live fetch, stale cache, bundled snapshot (Philadelphia and Delhi), then "No recent data".
+The browser sends the cycle (dates, regimen and place) with every plan request; the server never stores or logs it (only path, status and duration are logged). The place name is also sent to Open-Meteo to find it on the map and get the weather. The engine has no I/O. Feeds fall back in this order: fresh cache, live fetch, stale cache, bundled snapshot (Philadelphia and Delhi), then "No recent data".
 
 Rating rule (all numbers in `nadir_planner/config/configuration.yaml`): points = phase (lower 1, nadir 2) + community level (Moderate 1, High or Very High 2) + 1 for an icy day (errands and travel only). Errands: Care at 2, Avoid at 4. Visits: Care 2, Avoid 3. Travel: Care 1, Avoid 2. A G-CSF shot adds a note only and never changes a rating.
 
@@ -115,7 +117,7 @@ No test touches the network or the real clock. Playwright starts `tests/nadir_se
 - Not medical advice: no lab values, ANC prediction, dosing or G-CSF advice. Ratings use "typical pattern" wording and fever always routes to the care team. A test (`frontend/src/i18n/wording.test.ts`) fails the build if any shown text in any language claims a diagnosis, dose, prediction or that a day is "safe".
 - Wastewater data is weekly and lags; FluNet is national and lab-based, so it is less precise than CDC state data. Data older than 21 days counts as missing and is shown as "No recent data".
 - Future infusions are assumed to stay on schedule. Windows that do not fit the chosen cycle length (for example paclitaxel on a 7-day cycle) ask the person to enter their care team's days.
-- Hindi text still needs native-speaker review (English is shown beneath Hindi on the fever card and disclaimer).
+- Hindi and Spanish text still need native-speaker review (English is shown beneath them on the fever card and disclaimer).
 - Render's free tier cold-starts in about a minute.
 
 Logging and errors: `nadir_planner/logger` writes JSON lines to the console and to `logs/` (git-ignored), and logs only the request path, status code, duration and a request id (also returned as `X-Request-ID`), never request bodies, locations, dates or phone numbers. httpx request logging is switched off because it would print the typed location. Expected failures use typed exceptions with stable error codes (`location_not_found`, `location_service_unavailable`, `regimen_window_exceeds_cycle`, `start_date_out_of_range`); anything unexpected is logged by exception type only and returned as a generic 500.
@@ -130,8 +132,8 @@ See the section below, updated at each checkpoint with the commands actually run
 | Lint | `uv run ruff check .` | clean |
 | Frontend unit tests | `cd frontend && npm test` | 65 passed |
 | Frontend typecheck and build | `cd frontend && npm run build` | clean |
-| Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npm run test:e2e` | 38 passed (19 desktop, 19 mobile) |
+| Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npm run test:e2e` | 46 passed (23 desktop, 23 mobile) |
 | Container contents | clean venv from `requirements.txt` + `nadir_planner/` + `frontend/dist`, run with uvicorn | `/api/v1/health` ok, `/app/` 200 |
 | Docker image build and run | `docker build -t nadir .` then `docker run -p 8000:8000 nadir` | built (270 MB); `/api/v1/health` 200, `/app/` 200, SPA fallback 200, `/` redirects to `/app/`, runs as non-root; live plan for ZIP 19104 returned real CDC and Open-Meteo data, second call from cache |
 | Live feeds | plan request for ZIP 19104 against CDC and Open-Meteo | returned real levels (week ending Dec 12) |
-| Render deployment | not done yet | pending approval |
+| Render deployment | `uv run python scripts/check_deployment.py https://nadir-yax4.onrender.com` | OK, no warnings (Dec 21, 2026) |

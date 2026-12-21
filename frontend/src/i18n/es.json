@@ -21,7 +21,7 @@
   "welcome.understand": "Entiendo",
   "welcome.demo_maria": "Probar paciente de demostración (María, Filadelfia)",
   "welcome.demo_delhi": "Probar demostración de Delhi (हिन्दी)",
-  "welcome.privacy": "Sin cuenta. Tu ciclo se guarda solo en este dispositivo.",
+  "welcome.privacy": "Sin cuenta. Tu ciclo se guarda solo en este dispositivo y se envía a nuestro servidor solo para armar tu plan, sin almacenarse.",
   "setup.title": "Tu ciclo",
   "setup.regimen": "Esquema de quimioterapia",
   "setup.last_infusion": "Fecha de la última infusión",
@@ -180,7 +180,7 @@
   "today.tab_14d": "14 d",
   "today.tab_cycle": "Ciclo",
   "chart.title": "Puntuación de exposición por día",
-  "chart.note": "Una puntuación de referencia basada en patrones habituales (de 0 a {max}), no una probabilidad de infección. El ícono de cada barra es el más estricto de tus tres actividades.",
+  "chart.note": "Una puntuación de referencia basada en patrones habituales (de 0 a {max}), no una probabilidad de infección. Los tres íconos de cada barra son tus actividades: compras y trámites, visitas y viajes, de arriba abajo.",
   "chart.nadir_window": "Ventana de nadir",
   "chart.aria": "Gráfico de puntuación de exposición, del {from} al {to}",
   "chart.cycle_note": "La vista de ciclo muestra la fase habitual de cada día. Los niveles de virus y el clima se suman solo para los próximos 14 días.",
@@ -197,5 +197,9 @@
   "day.score_total": "Puntuación {total} de {max}",
   "day.score_none": "Sin puntos de exposición este día",
   "settings.title": "Ajustes",
-  "settings.more": "Más"
+  "settings.more": "Más",
+  "welcome.short_notice": "Una herramienta de planificación, no es un consejo médico. Si tienes fiebre de 100.4°F (38°C) o más: llama a tu equipo de atención de inmediato. Aviso completo abajo.",
+  "setup.privacy_note": "Para armar tu plan, las fechas de tu ciclo y tu lugar van a nuestro servidor, que no los guarda, y el lugar a Open-Meteo para buscar el clima.",
+  "common.waking": "Despertando el servidor gratuito. Puede tardar aproximadamente un minuto. Tu plan aparecerá cuando esté listo.",
+  "chart.activity_icon": "{activity}: {rating}"
 }
