@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import { sharePercents } from "../chart";
 import { PlanGate } from "../components/PlanGate";
 import { RiskChart } from "../components/RiskChart";
 import { Card, HeroCard, RatingBadge } from "../components/ui";
@@ -20,7 +19,6 @@ function Day({ plan, date }: { plan: PlanResponse; date: string }) {
   const { language: lang, units } = useCycleStore();
   const day = plan.days.find((d) => d.date === date);
   if (!day) return <Card><Link to="/" className="underline">{t("common.back")}</Link></Card>;
-  const shares = sharePercents(day.exposure);
   return (
     <div className="space-y-4">
       <Link to="/" className="inline-flex items-center underline">← {t("common.back")}</Link>
@@ -65,8 +63,11 @@ function Day({ plan, date }: { plan: PlanResponse; date: string }) {
             const out = renderReason(r, t, lang, units);
             return (
               <li key={i} className="rounded-3xl border border-black/10 bg-white p-4">
-                <p className="num text-6xl">{shares[factorOf(r.key)]}<span className="text-3xl">%</span></p>
-                <p className="text-xs font-semibold text-mute">{t("day.share_caption")}</p>
+                <p className="num text-6xl"><span data-points>{day.exposure[factorOf(r.key)]}</span><span className="text-3xl"> {t("day.points_of", { total: day.exposure.total })}</span></p>
+                <div aria-hidden className="mt-1 h-2 rounded-full bg-black/10">
+                  <div className="h-2 rounded-full bg-ink" style={{ width: `${day.exposure.total > 0 ? Math.round((day.exposure[factorOf(r.key)] / day.exposure.total) * 100) : 0}%` }} />
+                </div>
+                <p className="mt-1 text-xs font-semibold text-mute">{t("day.share_caption")}</p>
                 <p className="mt-2">{out.text}</p>
                 <SourceLink id={out.sourceId} />
               </li>

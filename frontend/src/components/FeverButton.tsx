@@ -8,9 +8,9 @@ export function FeverButton({ raised = false }: { raised?: boolean }) {
     <Link
       to="/fever"
       data-fever-button
-      className={`fixed right-4 z-30 inline-flex items-center gap-2 rounded-full bg-avoid px-5 py-3 font-bold text-white shadow-lg hover:bg-red-800 ${raised ? "bottom-24" : "bottom-4"}`}
+      className={`fixed right-4 z-30 inline-flex items-center gap-2 rounded-full bg-avoid px-4 py-2 font-bold text-white shadow-lg hover:bg-red-800 ${raised ? "bottom-24" : "bottom-4"}`}
     >
-      <Thermometer aria-hidden size={20} />
+      <Thermometer aria-hidden size={18} />
       {t("fever.button")}
     </Link>
   );

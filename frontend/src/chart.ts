@@ -1,4 +1,4 @@
-import type { Activity, CommunityLevel, DayPlan, Exposure, Phase, Rating } from "./types";
+import type { Activity, CommunityLevel, DayPlan, Phase, Rating } from "./types";
 
 const RANK: Record<Rating, number> = { go: 0, care: 1, avoid: 2 };
 
@@ -11,21 +11,6 @@ export function worstRating(r: Record<Activity, Rating>): Rating {
 export function barHeightPct(total: number, max: number): number {
   if (max <= 0) return 8;
   return Math.max(8, Math.min(100, Math.round((total / max) * 100)));
-}
-
-/** Each factor's share of a day's score, rounded so the three always add up to 100. */
-export function sharePercents(e: Exposure): { phase: number; community: number; icy: number } {
-  if (e.total <= 0) return { phase: 0, community: 0, icy: 0 };
-  const parts = [e.phase, e.community, e.icy].map((v) => (v / e.total) * 100);
-  const floors = parts.map(Math.floor);
-  let left = 100 - floors.reduce((a, b) => a + b, 0);
-  const order = parts.map((p, i) => ({ i, rem: p - Math.floor(p) })).sort((a, b) => b.rem - a.rem || a.i - b.i);
-  for (const { i } of order) {
-    if (left <= 0) break;
-    floors[i] += 1;
-    left -= 1;
-  }
-  return { phase: floors[0], community: floors[1], icy: floors[2] };
 }
 
 /** Index range of the first contiguous nadir run, for shading. */

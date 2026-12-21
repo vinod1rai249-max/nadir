@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barHeightPct, cycleSummary, nadirSpan, rangeDays, sharePercents, tileVirus, wavePath, worstRating } from "./chart";
+import { barHeightPct, cycleSummary, nadirSpan, rangeDays, tileVirus, wavePath, worstRating } from "./chart";
 import type { CommunityLevel, DayPlan } from "./types";
 
 const day = (date: string, phase: DayPlan["phase"], total = 0): DayPlan => ({
@@ -20,13 +20,6 @@ describe("chart helpers", () => {
     expect(barHeightPct(2, 5)).toBe(40);
     expect(barHeightPct(9, 5)).toBe(100); // never overflows
     expect(barHeightPct(3, 0)).toBe(8); // guards a zero max
-  });
-  it("sharePercents split the score and always add to 100", () => {
-    expect(sharePercents({ phase: 2, community: 2, icy: 1, total: 5, max: 5 })).toEqual({ phase: 40, community: 40, icy: 20 });
-    expect(sharePercents({ phase: 2, community: 1, icy: 0, total: 3, max: 5 })).toEqual({ phase: 67, community: 33, icy: 0 });
-    const s = sharePercents({ phase: 1, community: 1, icy: 1, total: 3, max: 5 });
-    expect(s.phase + s.community + s.icy).toBe(100);
-    expect(sharePercents({ phase: 0, community: 0, icy: 0, total: 0, max: 5 })).toEqual({ phase: 0, community: 0, icy: 0 });
   });
   it("nadirSpan finds the first contiguous nadir run by index", () => {
     const d = [day("a", "baseline"), day("b", "lower"), day("c", "nadir"), day("d", "nadir"), day("e", "lower")];

@@ -274,15 +274,36 @@ export function registerFlows(label: string) {
       await expect(page.getByText("Day 6 of 21")).toBeVisible();
     });
 
-    test("day detail: exposure curve and why cards with percentages that add up", async ({ page }) => {
+    test("day detail: exposure curve and why cards with points that add up, no percentages", async ({ page }) => {
       await startMaria(page);
       await page.getByRole("link", { name: /30.*Likely lowest/ }).click();
       await expect(page.getByRole("heading", { name: "Exposure curve" })).toBeVisible();
       await expect(page.locator("section[aria-labelledby=why-h]").getByText("Score 4 of 5")).toBeVisible();
-      const pcts = await page.locator("#why-h ~ ul .num").allInnerTexts();
-      const nums = pcts.map((x) => parseInt(x, 10));
+      const points = await page.locator("#why-h ~ ul [data-points]").allInnerTexts();
+      const nums = points.map((x) => parseInt(x, 10));
       expect(nums.length).toBeGreaterThanOrEqual(2);
-      expect(nums.reduce((a, b) => a + b, 0)).toBe(100); // phase 2 + community 2 of 4 = 50% + 50%
+      expect(nums.reduce((a, b) => a + b, 0)).toBe(4); // phase 2 + community 2 = today's score of 4
+      await expect(page.locator("#why-h ~ ul").first()).toContainText(/of 4/);
+      await expect(page.locator("#why-h ~ ul").first()).not.toContainText("%"); // a share of a score must not read as a probability
+    });
+
+    test("the fever button never hides the end of a screen", async ({ page }) => {
+      await startMaria(page);
+      const clearOfFever = async (name: string) => {
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        const lastBottom = await page.evaluate(() => document.querySelector("main")!.lastElementChild!.getBoundingClientRect().bottom);
+        const fever = await page.locator("[data-fever-button]").boundingBox();
+        expect(lastBottom, `${name}: last content bottom vs fever button top`).toBeLessThanOrEqual(fever!.y);
+      };
+      await clearOfFever("today");
+      await page.getByRole("link", { name: "Calendar", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
+      await clearOfFever("calendar");
+      await page.goto("/app/day/2026-12-30");
+      await expect(page.getByRole("heading", { name: "Why" })).toBeVisible();
+      await clearOfFever("day");
+      await page.goto("/app/welcome");
+      await clearOfFever("welcome");
     });
 
     test("the demo button is visible on the first screen without scrolling, with a short notice above it", async ({ page }) => {

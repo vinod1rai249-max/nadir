@@ -19,7 +19,7 @@ export function Shell() {
   // the bottom navigation is for the person's own plan: not on the welcome page or a caregiver's read-only view
   const showNav = cycle && pathname !== "/welcome" && pathname !== "/shared";
   return (
-    <div className={`mx-auto flex min-h-screen max-w-3xl flex-col px-4 ${showNav ? "pb-32" : "pb-24"}`}>
+    <div className={`mx-auto flex min-h-screen max-w-3xl flex-col px-4 ${showNav ? "pb-44" : "pb-28"}`}>
       <header className="flex flex-wrap items-center justify-between gap-2 py-3">
         <Link to="/" className="inline-flex items-center gap-2 text-2xl font-extrabold">
           <span aria-hidden className="h-4 w-4 rounded-full bg-brand ring-2 ring-ink" />{t("app.name")}
