@@ -339,6 +339,13 @@ export function registerFlows(label: string) {
       await expect(page.getByText(/place to Open-Meteo/i)).toBeVisible();
     });
 
+    test("the fever page opened directly, with no saved cycle, still has a way back", async ({ page }) => {
+      await open(page, "/app/fever");
+      await expect(page.getByRole("heading", { name: "Fever plan" })).toBeVisible();
+      await page.getByRole("link", { name: /Back/ }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Which days look lower-risk");
+    });
+
     test("keyboard-only core flow", async ({ page }) => {
       await open(page);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); // wait for the first render
