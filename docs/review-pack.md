@@ -57,3 +57,30 @@ WHO data is generally offered under CC BY 4.0 with extra WHO terms, which requir
 - Warm the URL, then run `uv run python scripts/check_deployment.py https://nadir-yax4.onrender.com`.
 - Re-record snapshots if feeds changed: `scripts/build_snapshots.py`.
 - Check the video plays when logged out.
+
+## 9. If no clinician or native speaker is available (what we did instead)
+
+- The Sources screen now says plainly that nothing has been clinically reviewed and that Spanish and Hindi are machine-translated. The README and abstract say the same.
+- Every nadir window cites a public source (CDC, FDA/drug label, Davis's Drug Guide).
+- English is always shown beneath Spanish and Hindi on the fever card and the disclaimer.
+- Back-translation check (done Dec 26, 2026 by reading each Spanish and Hindi string back into English; not a native-speaker review). The fever threshold, "call now" and "emergency" meaning survived in every safety string. Findings:
+  - Hindi "Errands" was "काम-काज" (work or business); changed to "बाहर के काम" (outside tasks).
+  - Hindi "regimen" is "कीमोथेरेपी की दवा" (chemo medicine): understandable, but "regimen" is a schedule of drugs. Minor; reviewer may prefer another term.
+  - Spanish "Go" is "Adelante" (go ahead). Correct, but "Puedes ir" may read more naturally. Minor.
+  - Everything else matched the English meaning.
+
+## 10. Post for the hackathon Discord or Devpost discussion
+
+> Hi all, I'm building Nadir for the Patient Experience & Support track: a free planner for chemo patients that shows which days of a cycle are likely lowest-immunity, overlays local flu/COVID/RSV levels and weather, and has a one-tap fever plan. It gives no medical advice. Is anyone here (or do you know someone) with a nursing, pharmacy or medical background who could look at it for 5 minutes? Live demo: https://nadir-yax4.onrender.com/app/ (tap the demo patient). I'd especially like a check on the nadir windows and the fever wording. Also looking for Hindi or Spanish speakers to read the fever card. Thank you!
+
+## 11. Tester feedback (a substitute for clinician or patient quotes)
+
+Ask 5 or more people (family, friends, classmates, Discord) to open the live link, tap the demo patient, and answer. Quote them as "tester feedback", never as clinicians or patients unless they are.
+
+> 1. In one sentence, what does this app do? (tests clarity)
+> 2. Which day would you pick for a family visit, and why? (tests the calendar)
+> 3. What would you do if you felt feverish? Find it. (tests the fever plan)
+> 4. Anything confusing, missing or worrying?
+> 5. May I quote you by first name and role?
+
+Record the answers in a table in the README ("What testers said") once you have them.

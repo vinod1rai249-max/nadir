@@ -22,6 +22,7 @@ export default function Sources() {
         {translated && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
       </Card>
       <p>{t("sources.window_note")}</p>
+      <p className="rounded-xl border border-line bg-panel p-3 text-sm text-text2">{t("sources.review_note")}</p>
       {plan.data && (
         <Card>
           <h2 className="mb-1 font-bold">{t("sources.freshness")}</h2>

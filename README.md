@@ -147,6 +147,7 @@ This project was built with Claude Code (Anthropic) as a coding assistant: desig
 - Not medical advice: no lab values, ANC prediction, dosing or G-CSF advice. Ratings use "typical pattern" wording and fever always routes to the care team. A test (`frontend/src/i18n/wording.test.ts`) fails the build if any shown text in any language claims a diagnosis, dose, prediction or that a day is "safe".
 - Wastewater data is weekly and lags; FluNet is national and lab-based, so it is less precise than CDC state data. Data older than 21 days counts as missing and is shown as "No recent data".
 - Future infusions are assumed to stay on schedule. Windows that do not fit the chosen cycle length (for example paclitaxel on a 7-day cycle) ask the person to enter their care team's days.
+- Clinical review: the nadir windows and wording come from the cited public sources and have not yet been reviewed by a clinician; the Sources screen says so. A self-review checklist and a back-translation check of the Hindi and Spanish safety text are in docs/review-pack.md.
 - Hindi and Spanish text still need native-speaker review (English is shown beneath them on the fever card and disclaimer).
 - Render's free tier cold-starts in about a minute.
 

@@ -236,5 +236,6 @@
   "preview.patient": "Paciente",
   "preview.not_set": "Sin indicar (opcional)",
   "preview.clinic": "Clínica fuera de horario",
-  "preview.add_number": "Agregar número"
+  "preview.add_number": "Agregar número",
+  "sources.review_note": "Aún no ha sido revisado por un profesional clínico. Las ventanas habituales provienen de las fuentes públicas citadas. El español y el hindi son traducciones automáticas que no ha revisado una persona nativa; el inglés aparece debajo en la tarjeta de fiebre y el aviso."
 }
