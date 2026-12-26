@@ -23,7 +23,7 @@ Phone view, English and Hindi (Delhi demo):
 
 <img src="docs/screenshots/today-mobile.png" alt="Today screen on a phone" width="260"> <img src="docs/screenshots/delhi-hindi-mobile.png" alt="Delhi demo in Hindi on a phone" width="260">
 
-- Hackathon abstract draft: [docs/abstract.md](docs/abstract.md).
+- Hackathon abstract draft: [docs/abstract.md](docs/abstract.md). Items that need a person (clinical review, translation review, quotes): [docs/review-pack.md](docs/review-pack.md).
 - Design: [docs/design.md](docs/design.md) (wins for build details). Blueprint with the clinical evidence and judging strategy: [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Implementation plan: [docs/plan.md](docs/plan.md).
 - Problem brief and blueprint PDF: [project-problem-statement/](project-problem-statement/).
 
@@ -130,6 +130,8 @@ No test touches the network or the real clock. Playwright starts `tests/nadir_se
 - `uv run python scripts/check_deployment.py https://<service>.onrender.com` checks health, the UI, and a demo plan end to end. Stale feed data is a warning, any other problem is a failure (exit code 1). Run it after warming the URL and before judging.
 - For uptime alerts, point a free external monitor (for example UptimeRobot) at `/api/v1/health` with a 5-minute interval. This also keeps the free Render instance warm.
 - Render's own health check uses the same path (`render.yaml`).
+
+Only four regimen choices are included because every window must cite a source; other regimens use the general 7 to 12 day CDC range until a citable window is added (see docs/review-pack.md).
 
 ## How AI was used
 
