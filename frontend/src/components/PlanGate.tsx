@@ -33,7 +33,7 @@ export function PlanGate({ children }: { children: (plan: PlanResponse, banner: 
         <p role="alert">{t(errorKeyFor(code, false), { n: cycleLength })}</p>
         <div className="flex gap-2">
           {isRetryable(code) && <Button onClick={() => q.refetch()}>{t("common.retry")}</Button>}
-          <Link to="/setup" className="inline-flex items-center rounded-full border-2 border-ink bg-white px-5 font-bold">{t("nav.settings")}</Link>
+          <Link to="/setup" className="inline-flex items-center rounded-full border border-line bg-white px-5 font-bold hover:border-teal">{t("nav.settings")}</Link>
         </div>
       </Card>
     );

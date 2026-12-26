@@ -101,7 +101,7 @@ export default function Setup() {
   const num = (v: unknown) => (v === null || v === undefined || String(v).trim() === "" ? null : Number(v));
 
   return (
-    <div className="ui-teal pt-8 font-body text-text">
+    <div className="ui-teal font-body text-text">
       {hasSaved && <BackLink className="mb-5" />}
       <h1 className="font-display text-3xl font-bold leading-tight sm:text-[40px]">{t("settings.title")}: {t("setup.title")}</h1>
       <p className="mt-3 max-w-[660px] text-[17px] text-text2">{t("setup.intro")}</p>

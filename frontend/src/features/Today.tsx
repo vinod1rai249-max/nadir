@@ -25,7 +25,7 @@ function Today({ plan, banner }: { plan: PlanResponse; banner: React.ReactNode }
   const virus = tileVirus(plan.community);
   const summary = cycleSummary(plan.cycle.phases);
   const place = [plan.location.name, plan.location.admin1, plan.location.country ?? plan.location.country_code].filter(Boolean).join(", ");
-  const tab = "flex-1 rounded-full px-4 py-2 font-bold data-[state=active]:bg-ink data-[state=active]:text-white";
+  const tab = "flex-1 rounded-full px-4 py-2 font-bold data-[state=active]:bg-teal data-[state=active]:text-white";
   return (
     <div className="space-y-4">
       <h1 className="sr-only">{t("today.title")}</h1>
@@ -33,13 +33,13 @@ function Today({ plan, banner }: { plan: PlanResponse; banner: React.ReactNode }
       <HeroCard aria-label={t("today.caption")}>
         <p className="font-bold">{t("today.caption")} · {formatLong(today.date, lang)}</p>
         <div className="mt-3 flex items-end gap-3">
-          <p aria-hidden className="num text-[7rem]">{plan.cycle.day}</p>
+          <p aria-hidden className="num text-[7rem] text-amber">{plan.cycle.day}</p>
           <p className="pb-3 text-lg font-extrabold">{t("today.day_of", { n: plan.cycle.day, len: plan.cycle.length })}</p>
         </div>
         <p className="text-2xl font-extrabold">{t(`phase.${today.phase}`)}</p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {ACTIVITIES.map((a) => (
-            <li key={a} className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2">
+            <li key={a} className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-text">
               <span className="text-sm font-bold">{t(`activity.${a}`)}</span>
               <RatingBadge rating={today.ratings[a] as Rating} />
             </li>
@@ -69,7 +69,7 @@ function Today({ plan, banner }: { plan: PlanResponse; banner: React.ReactNode }
         <Tabs.Root value={range} onValueChange={(v) => setRange(v as Range)}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-extrabold">{t("chart.title")}</h2>
-            <Tabs.List aria-label={t("today.range")} className="flex gap-1 rounded-full bg-paper p-1">
+            <Tabs.List aria-label={t("today.range")} className="flex gap-1 rounded-full bg-panel p-1">
               <Tabs.Trigger value="7d" className={tab}>{t("today.tab_7d")}</Tabs.Trigger>
               <Tabs.Trigger value="14d" className={tab}>{t("today.tab_14d")}</Tabs.Trigger>
               <Tabs.Trigger value="cycle" className={tab}>{t("today.tab_cycle")}</Tabs.Trigger>
@@ -105,7 +105,7 @@ function Today({ plan, banner }: { plan: PlanResponse; banner: React.ReactNode }
         <h2 id="virus-h" className="font-extrabold">{t("calendar.viruses")}</h2>
         <ul className="grid gap-2 sm:grid-cols-3">{plan.community.map((c) => <VirusChip key={c.virus} c={c} />)}</ul>
       </section>
-      <Link to="/calendar" className="inline-flex items-center rounded-full border-2 border-ink bg-white px-5 font-bold">{t("nav.calendar")} →</Link>
+      <Link to="/calendar" className="inline-flex items-center rounded-full border border-line bg-white px-5 font-bold hover:border-teal">{t("nav.calendar")} →</Link>
     </div>
   );
 }

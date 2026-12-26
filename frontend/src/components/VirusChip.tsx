@@ -8,7 +8,7 @@ export function VirusChip({ c }: { c: CommunityLevel }) {
   const t = useT();
   const lang = useCycleStore((s) => s.language);
   return (
-    <li className="rounded-3xl border border-black/10 bg-white p-4">
+    <li className="rounded-3xl border border-line bg-white p-4">
       <p className="font-extrabold">{t(`virus.${c.virus}`)}: {t(c.level === null ? "level.no_data" : c.label_key)}</p>
       <p className="text-sm text-mute">
         {c.region}

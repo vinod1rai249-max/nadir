@@ -24,7 +24,7 @@ export function RiskChart({ days, selected }: { days: DayPlan[]; selected?: stri
       )}
       <svg aria-hidden className="pointer-events-none absolute left-0 z-20 w-full overflow-visible" style={{ top: ICON_H, height: PLOT_H }}
         viewBox={`0 0 ${n * 100} 100`} preserveAspectRatio="none">
-        <path d={wavePath(days.map((d) => d.exposure.total), n * 100, 100, max)} fill="none" stroke="#0b0b0b" strokeWidth="2.5"
+        <path d={wavePath(days.map((d) => d.exposure.total), n * 100, 100, max)} fill="none" stroke="#004349" strokeWidth="2.5"
           vectorEffect="non-scaling-stroke" strokeLinecap="round" />
       </svg>
       <div className="relative z-10 grid h-full" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
@@ -39,9 +39,9 @@ export function RiskChart({ days, selected }: { days: DayPlan[]; selected?: stri
                 })}
               </span>
               <span className="flex w-full items-end justify-center" style={{ height: PLOT_H }}>
-                <span className="w-3/5 rounded-t-xl bg-ink" style={{ height: `${barHeightPct(d.exposure.total, d.exposure.max)}%` }} />
+                <span className="w-3/5 rounded-t-xl bg-teal" style={{ height: `${barHeightPct(d.exposure.total, d.exposure.max)}%` }} />
               </span>
-              <span className={`flex flex-col items-center pt-1 text-[11px] leading-tight ${i === 0 ? "border-b-4 border-ink font-extrabold" : "font-semibold"}`}
+              <span className={`flex flex-col items-center pt-1 text-[11px] leading-tight ${i === 0 ? "border-b-4 border-teal font-extrabold" : "font-semibold"}`}
                 style={{ height: LABEL_H }}>
                 <span>{formatWeekday(d.date, lang)}</span>
                 <span className="num text-sm">{dayOfMonth(d.date)}</span>
@@ -56,10 +56,10 @@ export function RiskChart({ days, selected }: { days: DayPlan[]; selected?: stri
 }
 
 const PHASE_BAR: Record<Phase, { h: number; cls: string }> = {
-  infusion: { h: 12, cls: "bg-blue-700" },
+  infusion: { h: 12, cls: "bg-amber" },
   baseline: { h: 12, cls: "bg-stone-400" },
   lower: { h: 50, cls: "bg-stone-600" },
-  nadir: { h: 100, cls: "bg-ink" },
+  nadir: { h: 100, cls: "bg-teal" },
 };
 
 /** Whole-cycle strip: the typical phase of every cycle day, today marked. Not interactive. */
@@ -77,7 +77,7 @@ export function CycleChart({ phases, day, ariaLabel }: { phases: Phase[]; day: n
         {phases.map((p, i) => (
           <span key={i} className="flex flex-col items-center justify-end" style={{ height: "100%" }}>
             <span className={`w-4/5 rounded-t-md ${PHASE_BAR[p].cls}`} style={{ height: `${(PHASE_BAR[p].h / 100) * PLOT_H}px` }} />
-            <span className={`mt-1 h-1 w-full rounded ${i === day ? "bg-ink" : "bg-transparent"}`} />
+            <span className={`mt-1 h-1 w-full rounded ${i === day ? "bg-teal" : "bg-transparent"}`} />
           </span>
         ))}
       </div>

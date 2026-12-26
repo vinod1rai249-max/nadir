@@ -69,7 +69,7 @@ export default function CaregiverView() {
     <div className="space-y-4">
       <p className="rounded-2xl bg-brand-soft px-4 py-2 font-bold text-ink">{banner} · {t("share.readonly")}</p>
       <h1 className="text-2xl font-extrabold">{t("calendar.title")}</h1>
-      <Card className="border-ink">
+      <Card className="border-teal/40 bg-panel">
         <p className="font-bold">{w ? t("calendar.window", { start: formatDay(w.start_date, language), end: formatDay(w.end_date, language) }) : t("calendar.no_window")}</p>
       </Card>
       {showStaleBanner(plan.notes, plan.community) && <p role="status" className="rounded-2xl bg-brand-soft p-3 font-semibold text-ink">{t("state.stale_banner")}</p>}
@@ -78,7 +78,7 @@ export default function CaregiverView() {
       <Tabs.Root value={activity} onValueChange={(v) => setActivity(v as Activity)}>
         <Tabs.List className="mb-2 flex gap-2" aria-label="Activity">
           {ACTIVITIES.map((a) => (
-            <Tabs.Trigger key={a} value={a} className="flex-1 rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold data-[state=active]:bg-blue-800 data-[state=active]:text-white">
+            <Tabs.Trigger key={a} value={a} className="flex-1 rounded-xl border border-line bg-white px-3 py-2 font-semibold data-[state=active]:bg-teal data-[state=active]:text-white">
               {t(`activity.${a}`)}
             </Tabs.Trigger>
           ))}
@@ -100,7 +100,7 @@ export default function CaregiverView() {
         </Card>
       )}
       <Legend />
-      <Card className="border-ink">
+      <Card className="border-teal/40 bg-panel">
         <h2 className="font-bold">{t("disclaimer.title")}</h2>
         <p>{t("disclaimer.text")}</p>
         {translated && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}

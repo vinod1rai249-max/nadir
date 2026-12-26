@@ -4,27 +4,27 @@ import { useT } from "../i18n/i18n";
 import type { Rating } from "../types";
 
 export function Button({ variant = "primary", className = "", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" }) {
-  const base = "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 font-bold min-h-11 ";
+  const base = "inline-flex items-center justify-center gap-2 rounded-full px-6 py-2 font-body font-bold min-h-12 transition ";
   const v = {
-    primary: "bg-ink text-white hover:bg-black/80",
-    secondary: "bg-white text-ink border-2 border-ink hover:bg-brand-soft",
+    primary: "bg-teal text-white hover:bg-teal/90",
+    secondary: "bg-white text-text border border-line hover:border-teal hover:bg-panel",
     danger: "bg-avoid text-white hover:bg-red-800",
   }[variant];
   return <button {...p} className={base + v + " " + className} />;
 }
 
 export function Card({ children, className = "", ...rest }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
-  return <section {...rest} className={"rounded-3xl border border-black/10 bg-white p-5 shadow-sm " + className}>{children}</section>;
+  return <section {...rest} className={"rounded-3xl border border-line bg-white p-5 sm:p-6 " + className}>{children}</section>;
 }
 
-/** The bold yellow brand card. Black text on #f5c518 is about 12:1. */
+/** The deep-teal hero card. White on #004349 is about 11:1; the amber accent is about 6:1. */
 export function HeroCard({ children, className = "", ...rest }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLElement>) {
-  return <section {...rest} className={"rounded-[2rem] bg-brand p-6 text-ink shadow-sm " + className}>{children}</section>;
+  return <section {...rest} className={"rounded-[2rem] bg-teal p-6 text-white sm:p-8 " + className}>{children}</section>;
 }
 
 export function StatTile({ label, value, sub, className = "" }: { label: string; value: ReactNode; sub?: ReactNode; className?: string }) {
   return (
-    <div className={"rounded-3xl border border-black/10 bg-white p-4 " + className}>
+    <div className={"rounded-3xl border border-line bg-white p-4 " + className}>
       <p className="text-sm font-semibold text-mute">{label}</p>
       <p className="num mt-1 text-5xl">{value}</p>
       {sub && <p className="mt-1 text-sm text-ink">{sub}</p>}

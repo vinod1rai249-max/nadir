@@ -13,7 +13,7 @@ export function ManualFlu() {
         <legend className="font-bold">{t("state.manual_prompt")}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {LEVELS.map((l) => (
-            <label key={l} className="flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2">
+            <label key={l} className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2">
               <input type="radio" name="manual-flu" className="h-5 w-5" checked={manualFluLevel === l}
                 onChange={() => setCycle({ manualFluLevel: l })} />
               {t(`state.manual_${l}`)}

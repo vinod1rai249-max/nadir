@@ -26,7 +26,7 @@ function CalendarBody({ plan, banner }: { plan: PlanResponse; banner: React.Reac
       <h1 className="text-3xl font-extrabold">{t("calendar.title")}</h1>
       {banner}
       <p className="text-sm text-mute">{t("calendar.place", { place })}</p>
-      <Card className="border-0 bg-brand-soft">
+      <Card className="border-0 !bg-brand-soft">
         <p className="font-extrabold">
           {w ? t("calendar.window", { start: formatDay(w.start_date, lang), end: formatDay(w.end_date, lang) }) : t("calendar.no_window")}
         </p>
@@ -42,7 +42,7 @@ function CalendarBody({ plan, banner }: { plan: PlanResponse; banner: React.Reac
         <Tabs.List className="mb-2 flex gap-2" aria-label="Activity">
           {ACTIVITIES.map((a) => (
             <Tabs.Trigger key={a} value={a}
-              className="flex-1 rounded-full border-2 border-ink bg-white px-3 py-2 font-bold data-[state=active]:bg-ink data-[state=active]:text-white">
+              className="flex-1 rounded-full border border-line bg-white px-3 py-2 font-bold data-[state=active]:bg-teal data-[state=active]:text-white">
               {t(`activity.${a}`)}
             </Tabs.Trigger>
           ))}
@@ -56,7 +56,7 @@ function CalendarBody({ plan, banner }: { plan: PlanResponse; banner: React.Reac
         ))}
       </Tabs.Root>
       <p className="text-sm text-mute">{t("calendar.tap_day")}</p>
-      <Link to="/print" className="inline-flex items-center rounded-full border-2 border-ink bg-white px-5 font-bold">{t("nav.print")}</Link>
+      <Link to="/print" className="inline-flex items-center rounded-full border border-line bg-white px-5 font-bold hover:border-teal">{t("nav.print")}</Link>
       <Legend />
     </div>
   );

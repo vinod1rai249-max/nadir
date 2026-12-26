@@ -46,7 +46,7 @@ export function Shell() {
           <button className="btn-inline underline" onClick={exitDemo}>{t("common.exit_demo")}</button>
         </p>
       )}
-      <main className="flex-1"><Outlet /></main>
+      <main className="flex-1 pt-6"><Outlet /></main>
       <FeverButton raised={showNav} />
       {showNav && <BottomNav onShare={() => setShareOpen(true)} canShare={cycle} />}
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />

@@ -27,7 +27,7 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
           <Dialog.Title className="text-xl font-extrabold">{t("share.title")}</Dialog.Title>
           <Dialog.Description className="font-semibold text-avoid">{t("share.warning")}</Dialog.Description>
           <input readOnly aria-label={t("share.title")} value={open ? url() : ""} onFocus={(e) => e.currentTarget.select()}
-            className="w-full rounded-xl border-2 border-ink px-3 py-2 text-sm" />
+            className="w-full rounded-xl border border-line px-3 py-2 text-sm" />
           <div className="flex gap-2">
             <Button onClick={copy}>{t("share.copy")}</Button>
             <Dialog.Close asChild><Button variant="secondary">{t("common.close")}</Button></Dialog.Close>

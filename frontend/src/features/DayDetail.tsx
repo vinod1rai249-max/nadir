@@ -26,7 +26,7 @@ function Day({ plan, date }: { plan: PlanResponse; date: string }) {
       <HeroCard>
         <h1 className="text-2xl font-extrabold">{t("day.ratings", { date: formatLong(day.date, lang) })}</h1>
         <div className="mt-2 flex items-end gap-3">
-          <p aria-hidden className="num text-8xl">{day.cycle_day}</p>
+          <p aria-hidden className="num text-8xl text-amber">{day.cycle_day}</p>
           <p className="pb-2 font-bold">{t("day.cycle_day", { n: day.cycle_day })} · {t(`phase.${day.phase}`)}</p>
         </div>
         <ul className="mt-4 space-y-2">
@@ -34,7 +34,7 @@ function Day({ plan, date }: { plan: PlanResponse; date: string }) {
             const better = day.better_day[a];
             const betterDay = better ? plan.days.find((d) => d.date === better) : null;
             return (
-              <li key={a} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-3 py-2">
+              <li key={a} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-3 py-2 text-text">
                 <span className="w-24 font-bold">{t(`activity.${a}`)}</span>
                 <RatingBadge rating={day.ratings[a]} />
                 {day.ratings[a] !== "go" && (
@@ -63,10 +63,10 @@ function Day({ plan, date }: { plan: PlanResponse; date: string }) {
           {day.reasons.map((r, i) => {
             const out = renderReason(r, t, lang, units);
             return (
-              <li key={i} className="rounded-3xl border border-black/10 bg-white p-4">
+              <li key={i} className="rounded-3xl border border-line bg-white p-4">
                 <p className="num text-6xl"><span data-points>{day.exposure[factorOf(r.key)]}</span><span className="text-3xl"> {t("day.points_of", { total: day.exposure.total })}</span></p>
                 <div aria-hidden className="mt-1 h-2 rounded-full bg-black/10">
-                  <div className="h-2 rounded-full bg-ink" style={{ width: `${day.exposure.total > 0 ? Math.round((day.exposure[factorOf(r.key)] / day.exposure.total) * 100) : 0}%` }} />
+                  <div className="h-2 rounded-full bg-teal" style={{ width: `${day.exposure.total > 0 ? Math.round((day.exposure[factorOf(r.key)] / day.exposure.total) * 100) : 0}%` }} />
                 </div>
                 <p className="mt-1 text-xs font-semibold text-mute">{t("day.share_caption")}</p>
                 <p className="mt-2">{out.text}</p>

@@ -16,7 +16,7 @@ export default function Sources() {
     <div className="space-y-4">
       <BackLink />
       <h1 className="text-2xl font-extrabold">{t("sources.title")}</h1>
-      <Card className="border-ink">
+      <Card className="border-teal/40 bg-panel">
         <h2 className="font-bold">{t("disclaimer.title")}</h2>
         <p>{t("disclaimer.text")}</p>
         {translated && <p lang="en" className="mt-2 border-t pt-2">{tEn("disclaimer.text")}</p>}
