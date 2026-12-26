@@ -1,5 +1,7 @@
 # Nadir: Winter Immunity Planner for Chemo Patients
 
+[![CI](https://github.com/vinod1rai249-max/nadir/actions/workflows/ci.yml/badge.svg)](https://github.com/vinod1rai249-max/nadir/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Nadir estimates the days of a chemo cycle when immunity is typically lowest, overlays local flu, COVID and RSV activity plus cold weather, and shows which days look lower-risk for errands, visits and travel. Every rating comes with the two to four facts behind it, each with its source and date.
 
 **Live demo: https://nadir-yax4.onrender.com/app/** (free host: the first visit after idle can take about a minute; the app tells you while it wakes up).
@@ -8,6 +10,20 @@ Entry for the CodeTheCure Winter Hackathon (Devpost), category Patient Experienc
 
 > Nadir is a planning and education tool. It is not medical advice and does not diagnose, treat or predict your blood counts. Low-immunity days are estimated from typical patterns and may differ for you. Always follow your oncology care team's instructions. If you have a temperature of 100.4°F (38°C) or higher, or feel unwell, call your care team right away. In an emergency, call your local emergency number.
 
+![Today screen](docs/screenshots/today.png)
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Calendar](docs/screenshots/calendar.png) | ![Day detail with the Why list](docs/screenshots/day-detail.png) |
+| ![Fever plan](docs/screenshots/fever.png) | ![Setup](docs/screenshots/setup.png) |
+
+Phone view, English and Hindi (Delhi demo):
+
+<img src="docs/screenshots/today-mobile.png" alt="Today screen on a phone" width="260"> <img src="docs/screenshots/delhi-hindi-mobile.png" alt="Delhi demo in Hindi on a phone" width="260">
+
+- Hackathon abstract draft: [docs/abstract.md](docs/abstract.md).
 - Design: [docs/design.md](docs/design.md) (wins for build details). Blueprint with the clinical evidence and judging strategy: [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Implementation plan: [docs/plan.md](docs/plan.md).
 - Problem brief and blueprint PDF: [project-problem-statement/](project-problem-statement/).
 
@@ -18,6 +34,10 @@ Entry for the CodeTheCure Winter Hackathon (Devpost), category Patient Experienc
 3. Tap a day for the "Why" list (facts with sources), precautions linked to OncoLink and CDC pages, and a better day nearby.
 4. A fever plan is always one tap away (100.4°F / 38°C, call your care team now, saved after-hours number).
 5. Share a read-only caregiver link, print a one-page plan for the oncology visit, switch between English, Spanish and Hindi (Spanish and Hindi are machine-translated and marked beta). A Philadelphia demo patient and a Delhi demo (Hindi) are one click from the welcome screen.
+
+## Path to real use
+
+Nadir needs no account, no key and no database, so it can be handed out as a link: an oncology nurse navigator or infusion-centre educator can share it at the infusion visit, next to the printed neutropenia precautions, and patients can print the one-page plan to bring to their next appointment. Before any clinic uses it, a clinician should review the regimen windows and wording (see Security and limitations). It costs nothing to run on a free host, and the data feeds are public.
 
 ## Architecture
 
@@ -111,6 +131,14 @@ No test touches the network or the real clock. Playwright starts `tests/nadir_se
 - For uptime alerts, point a free external monitor (for example UptimeRobot) at `/api/v1/health` with a 5-minute interval. This also keeps the free Render instance warm.
 - Render's own health check uses the same path (`render.yaml`).
 
+## How AI was used
+
+This project was built with Claude Code (Anthropic) as a coding assistant: design, code, tests and documentation were written by the AI with the author directing, reviewing and approving the work. All clinical statements come from the cited public sources (OncoLink, CDC, drug labels), not from the model. Spanish and Hindi text was machine-translated and is marked beta until a native speaker reviews it.
+
+## License
+
+[MIT](LICENSE).
+
 ## Security and limitations
 
 - No accounts, no database, no server-side storage of patient data. The cycle lives in the browser; share links carry it in the URL fragment (never sent to the server) and never include the phone number. Anyone with a share link can see that plan.
@@ -128,11 +156,11 @@ See the section below, updated at each checkpoint with the commands actually run
 
 | Check | Command | Result (Dec 20, 2026, Windows 11) |
 | --- | --- | --- |
-| Python tests | `uv run pytest -q` | 207 passed |
+| Python tests | `uv run pytest -q` | 207 passed (Dec 26, 2026) |
 | Lint | `uv run ruff check .` | clean |
-| Frontend unit tests | `cd frontend && npm test` | 64 passed |
+| Frontend unit tests | `cd frontend && npm test` | 68 passed (Dec 26, 2026) |
 | Frontend typecheck and build | `cd frontend && npm run build` | clean |
-| Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print) | `cd frontend && npm run test:e2e` | 50 passed (25 desktop, 25 mobile) |
+| Browser tests (incl. axe WCAG A/AA, no horizontal scroll, keyboard-only, one-page print, page-to-page navigation) | `cd frontend && npm run test:e2e` | 52 passed (26 desktop, 26 mobile) (Dec 26, 2026) |
 | Container contents | clean venv from `requirements.txt` + `nadir_planner/` + `frontend/dist`, run with uvicorn | `/api/v1/health` ok, `/app/` 200 |
 | Docker image build and run | `docker build -t nadir .` then `docker run -p 8000:8000 nadir` | built (270 MB); `/api/v1/health` 200, `/app/` 200, SPA fallback 200, `/` redirects to `/app/`, runs as non-root; live plan for ZIP 19104 returned real CDC and Open-Meteo data, second call from cache |
 | Live feeds | plan request for ZIP 19104 against CDC and Open-Meteo | returned real levels (week ending Dec 12) |

@@ -1,0 +1,9 @@
+# Nadir: abstract for Devpost (300 words or fewer)
+
+**Nadir: Winter Immunity Planner for Chemo Patients**
+
+Each chemotherapy cycle brings a predictable window of very low white-cell counts, the nadir, usually 7 to 12 days after an infusion. A fever of 100.4°F (38°C) in that window is an emergency; in a large US study of febrile neutropenia admissions, in-hospital mortality was 9.5%. In winter the window overlaps flu, COVID and RSV season. Patients get generic advice ("avoid crowds") but nobody tells them which days of this cycle are riskiest, or whether viruses are surging where they live this week. Some isolate all cycle; others meet exposure at their most vulnerable.
+
+Nadir turns three things patients already have into one 14-day plan. The patient enters their regimen, last infusion date and city or ZIP. Nadir estimates the low-immunity window from cited drug timing (or their care team's days), adds local virus activity (CDC wastewater data for COVID, flu and RSV in US states; WHO FluNet elsewhere) and flags icy days using Open-Meteo. Each day is rated Go, Go with care, or Avoid if you can for errands, visits and travel, and a "Why" panel lists the facts behind the rating with sources and dates. Nadir suggests a better day nearby. Patients can share a read-only link with a caregiver, print a one-page plan for their oncology visit, and reach a fever action card in one tap. It works in English, Spanish and Hindi (the last two are machine-translated and marked beta), with demo patients in Philadelphia and Delhi.
+
+Nadir is live on a free host, built with FastAPI and React, needs no account and keeps the cycle on the patient's device. A transparent points-based rules engine is covered by automated tests. Nadir is a planning and education aid, not medical advice, and it never predicts blood counts.
