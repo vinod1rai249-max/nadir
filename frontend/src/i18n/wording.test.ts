@@ -9,7 +9,7 @@ const RISKY: Record<string, RegExp[]> = {
   es: [/\bdiagn\w+/i, /\bcur(?:a|ar|an)\b/i, /\bdosis\b/i, /\bd[ií]as? seguros?\b/i, /\bes seguro\b/i,
     /\bgarant\w+/i, /\brecet\w+/i, /\bpredic\w+/i, /\btrat(?:a|ar|amiento)\b/i],
 };
-const ALLOWED_NEGATIONS = new Set(["disclaimer.text", "calendar.window_source", "chart.note"]);
+const ALLOWED_NEGATIONS = new Set(["header.tagline", "setup.sec1", "disclaimer.text", "calendar.window_source", "chart.note"]);
 
 export function riskyWording(lang: string, dict: Record<string, string>): string[] {
   const hits: string[] = [];

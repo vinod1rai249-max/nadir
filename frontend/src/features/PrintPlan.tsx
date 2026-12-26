@@ -1,3 +1,4 @@
+import { BackLink } from "../components/BackLink";
 import { Printer } from "lucide-react";
 import { Button, Spinner } from "../components/ui";
 import { formatDay, formatWeekday } from "../dates";
@@ -22,7 +23,8 @@ export default function PrintPlan() {
   const w = plan.nadir_window;
   return (
     <div>
-      <div className="no-print mb-3 flex items-center gap-2">
+      <div className="no-print mb-3 flex flex-wrap items-center gap-2">
+        <BackLink />
         <Button onClick={() => window.print()}><Printer aria-hidden size={18} />{t("print.button")}</Button>
       </div>
       <article className="print-plan space-y-2">

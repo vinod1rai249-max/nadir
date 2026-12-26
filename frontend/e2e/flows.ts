@@ -154,7 +154,8 @@ export function registerFlows(label: string) {
       await page.clock.setFixedTime(PINNED);
       await page.goto(shareLink(sharedCycle({ language: "hi" })));
       await expect(page.getByRole("heading", { name: "आपके अगले 14 दिन" })).toBeVisible();
-      await page.getByRole("combobox").selectOption("en");
+      await page.getByRole("button", { name: /^भाषा/ }).click();
+      await page.getByRole("menuitemradio", { name: "English" }).click();
       await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
       await page.waitForTimeout(600);
       await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible(); // did not snap back
@@ -182,7 +183,7 @@ export function registerFlows(label: string) {
       await page.addInitScript(() => localStorage.setItem("nadir-cycle", JSON.stringify({ version: 1, state: { acknowledged: true } })));
       await page.clock.setFixedTime(PINNED);
       await page.goto("/app/setup");
-      await page.getByLabel("Last infusion date").fill("2026-12-20");
+      await page.getByLabel("Last infusion date").fill("20-12-2026");
       await page.getByLabel("City or ZIP code").fill("19104");
       await page.getByLabel(/First name/).fill("x".repeat(41));
       await page.getByLabel(/After-hours number/).fill("1".repeat(31));
@@ -193,15 +194,21 @@ export function registerFlows(label: string) {
 
     test("language dropdown is built from the language files and marks unreviewed ones as beta", async ({ page }) => {
       await open(page, "/app/welcome");
-      const select = page.getByRole("combobox");
-      await expect(select.locator("option")).toHaveText(["English", "Español", "हिन्दी"]);
+      const pick = async (name: string) => {
+        await page.getByRole("button", { name: /^(Language|Idioma|भाषा)/ }).click();
+        await page.getByRole("menuitemradio", { name }).click();
+      };
+      await page.getByRole("button", { name: /^Language/ }).click();
+      await expect(page.getByRole("menuitemradio")).toHaveText(["English", "Español", "हिन्दी"]);
+      await expect(page.getByRole("menuitemradio", { name: "English" })).toHaveAttribute("aria-checked", "true");
+      await page.keyboard.press("Escape");
       await expect(page.getByText("Beta, machine-translated")).toHaveCount(0); // English is reviewed
-      await select.selectOption("es");
+      await pick("Español");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Qué días parecen de menor riesgo en este ciclo?");
       await expect(page.getByText("Beta, traducción automática")).toBeVisible();
-      await select.selectOption("hi");
+      await pick("हिन्दी");
       await expect(page.getByText("बीटा, मशीन अनुवाद")).toBeVisible();
-      await select.selectOption("en");
+      await pick("English");
       await expect(page.getByText(/^Beta/)).toHaveCount(0);
     });
 
@@ -344,6 +351,20 @@ export function registerFlows(label: string) {
       await expect(page.getByRole("heading", { name: "Fever plan" })).toBeVisible();
       await page.getByRole("link", { name: /Back/ }).click();
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Which days look lower-risk");
+    });
+
+    test("every page can be reached from every other: Sources, Settings, Calendar, Today and back", async ({ page }) => {
+      await seedStore(page, MARIA_STATE);
+      await open(page, "/app/sources");
+      const nav = page.getByRole("navigation", { name: "Main navigation" });
+      await nav.getByRole("link", { name: "Calendar" }).click();
+      await expect(page.getByRole("heading", { name: "Your next 14 days" })).toBeVisible();
+      await nav.getByRole("link", { name: "Sources" }).click();
+      await expect(page.getByRole("link", { name: /Back/ })).toBeVisible();
+      await nav.getByRole("link", { name: "Settings" }).click();
+      await page.getByRole("link", { name: "Print plan" }).click();
+      await page.getByRole("link", { name: /Back/ }).click();
+      await expect(page).toHaveURL(/\/app\/?$/);
     });
 
     test("keyboard-only core flow", async ({ page }) => {

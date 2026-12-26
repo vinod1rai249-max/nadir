@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-700.css";
 
 /* Brand: bold yellow hero, black ink, white cards. Risk is never shown by yellow alone:
    green / purple / red chips always carry an icon and a word. */
@@ -17,6 +23,21 @@
   --color-avoid: #b91c1c;
   --color-avoid-bg: #fee2e2;
   --color-avoid-ink: #7f1d1d;
+
+  /* Setup restyle tokens */
+  --color-page: #fbf9f5;
+  --color-panel: #f5f3ef;
+  --color-track: #eae8e4;
+  --color-teal: #004349;
+  --color-amber: #e5a93c;
+  --color-amber-ink: #7a5200;
+  --color-fever: #b91c1c;
+  --color-text: #1b1c1a;
+  --color-text2: #4a5052;
+  --color-line: #c9cccb;
+  --font-display: "Space Grotesk Variable", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "Instrument Sans Variable", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
 }
 
 html { font-size: 17px; }
@@ -29,3 +50,6 @@ body {
 a, button, select, input, [role="tab"] { min-height: 44px; }
 .btn-inline { min-height: 0; }
 .num { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 0.95; }
+
+/* Setup page: 2px teal focus ring */
+.ui-teal :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }

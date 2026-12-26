@@ -1,3 +1,4 @@
+import { BackLink } from "../components/BackLink";
 import { Link, useParams } from "react-router-dom";
 import { PlanGate } from "../components/PlanGate";
 import { RiskChart } from "../components/RiskChart";
@@ -18,10 +19,10 @@ function Day({ plan, date }: { plan: PlanResponse; date: string }) {
   const t = useT();
   const { language: lang, units } = useCycleStore();
   const day = plan.days.find((d) => d.date === date);
-  if (!day) return <Card><Link to="/" className="underline">{t("common.back")}</Link></Card>;
+  if (!day) return <Card><BackLink /></Card>;
   return (
     <div className="space-y-4">
-      <Link to="/" className="inline-flex items-center underline">← {t("common.back")}</Link>
+      <BackLink />
       <HeroCard>
         <h1 className="text-2xl font-extrabold">{t("day.ratings", { date: formatLong(day.date, lang) })}</h1>
         <div className="mt-2 flex items-end gap-3">

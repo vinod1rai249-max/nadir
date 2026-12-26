@@ -12,6 +12,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
+    "@fontsource/noto-sans-devanagari": "^6.0.0",
+    "@fontsource/space-mono": "^6.0.0",
     "@hookform/resolvers": "^5.0.0",
     "@radix-ui/react-dialog": "^1.1.0",
     "@radix-ui/react-tabs": "^1.1.0",

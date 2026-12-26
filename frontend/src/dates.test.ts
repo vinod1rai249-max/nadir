@@ -33,3 +33,15 @@ describe("dayOfMonth", () => {
     expect(dayOfMonth("2027-01-01")).toBe(1);
   });
 });
+
+describe("dd-mm-yyyy entry", () => {
+  it("parses real dates and rejects impossible ones", async () => {
+    const { parseDmy, isoToDmy } = await import("./dates");
+    expect(parseDmy("20-12-2026")).toBe("2026-12-20");
+    expect(parseDmy("5/1/2027")).toBe("2027-01-05");
+    expect(parseDmy("31-02-2026")).toBeNull();
+    expect(parseDmy("2026-12-20")).toBeNull();
+    expect(isoToDmy("2026-12-20")).toBe("20-12-2026");
+    expect(isoToDmy("")).toBe("");
+  });
+});

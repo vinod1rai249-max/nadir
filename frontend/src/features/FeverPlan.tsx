@@ -1,5 +1,5 @@
+import { BackLink } from "../components/BackLink";
 import { Phone } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Card } from "../components/ui";
 import { feverThreshold } from "../format";
 import { tEn, useIsTranslated, useT } from "../i18n/i18n";
@@ -13,7 +13,7 @@ export default function FeverPlan() {
   const tel = phone.replace(/[^\d+]/g, "");
   return (
     <div className="space-y-4">
-      <Link to="/" className="inline-flex items-center underline">← {t("common.back")}</Link>
+      <BackLink />
       <h1 className="text-2xl font-extrabold text-avoid">{t("fever.title")}</h1>
       <Card className="border-4 border-avoid">
         <p className="text-lg font-bold">{t("fever.rule", { threshold })}</p>

@@ -1,3 +1,4 @@
+import { BackLink } from "../components/BackLink";
 import { Card } from "../components/ui";
 import { localeFor } from "../i18n/registry";
 import { useT, tEn, useIsTranslated } from "../i18n/i18n";
@@ -13,6 +14,7 @@ export default function Sources() {
   const plan = usePlan();
   return (
     <div className="space-y-4">
+      <BackLink />
       <h1 className="text-2xl font-extrabold">{t("sources.title")}</h1>
       <Card className="border-ink">
         <h2 className="font-bold">{t("disclaimer.title")}</h2>
