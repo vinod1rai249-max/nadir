@@ -36,6 +36,7 @@ export default function Sources() {
           </ul>
         </Card>
       )}
+      <p><a href="https://github.com/vinod1rai249-max/nadir/issues/new/choose" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-semibold underline">{t("sources.feedback")}</a></p>
       <ul className="space-y-3">
         {src.data?.map((s) => (
           <li key={s.id}>

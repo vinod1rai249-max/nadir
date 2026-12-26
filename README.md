@@ -35,6 +35,16 @@ Phone view, English and Hindi (Delhi demo):
 4. A fever plan is always one tap away (100.4°F / 38°C, call your care team now, saved after-hours number).
 5. Share a read-only caregiver link, print a one-page plan for the oncology visit, switch between English, Spanish and Hindi (Spanish and Hindi are machine-translated and marked beta). A Philadelphia demo patient and a Delhi demo (Hindi) are one click from the welcome screen.
 
+## Review and feedback
+
+Nadir has not yet had clinical review, and its Hindi and Spanish text has not been checked by native speakers. Help is welcome, and no account other than GitHub is needed. Use the [issue forms](https://github.com/vinod1rai249-max/nadir/issues/new/choose):
+
+- **Clinician review** (nurse, pharmacist, doctor): check the nadir windows and the fever wording, about 5 minutes.
+- **Translation review** (Hindi or Spanish): read the safety text in your language.
+- **Tester feedback** (anyone): try the demo patient and say what was clear or confusing.
+
+Please do not post personal health information. Message templates for asking people to review are in [docs/review-pack.md](docs/review-pack.md).
+
 ## Path to real use
 
 Nadir needs no account, no key and no database, so it can be handed out as a link: an oncology nurse navigator or infusion-centre educator can share it at the infusion visit, next to the printed neutropenia precautions, and patients can print the one-page plan to bring to their next appointment. Before any clinic uses it, a clinician should review the regimen windows and wording (see Security and limitations). It costs nothing to run on a free host, and the data feeds are public.

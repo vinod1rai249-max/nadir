@@ -1,0 +1,35 @@
+name: Tester feedback
+description: Tried the demo? Tell us what was clear and what was confusing. Anyone can fill this in.
+title: "Tester feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not post personal health information. Use the demo patient.
+  - type: textarea
+    id: what
+    attributes:
+      label: In one sentence, what does this app do?
+    validations: {required: true}
+  - type: textarea
+    id: visit
+    attributes:
+      label: Which day would you pick for a family visit, and why?
+  - type: textarea
+    id: fever
+    attributes:
+      label: What would you do if you felt feverish? Was the fever plan easy to find?
+  - type: textarea
+    id: confusing
+    attributes:
+      label: Anything confusing, missing or worrying?
+  - type: input
+    id: who
+    attributes:
+      label: First name and who you are (for example "caregiver", "student"). Optional.
+  - type: checkboxes
+    id: quote
+    attributes:
+      label: Permission
+      options:
+        - label: You may quote this feedback in the hackathon submission.

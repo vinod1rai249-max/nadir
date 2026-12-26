@@ -1,0 +1,26 @@
+name: Translation review (Hindi or Spanish)
+description: Read the safety text in your language and tell us what is wrong or unnatural.
+title: "Translation review: "
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options: [Hindi, Spanish]
+    validations: {required: true}
+  - type: markdown
+    attributes:
+      value: |
+        Open the live demo, switch the language in the top-right menu, then read the fever page (red button), the disclaimer on the welcome page, the Setup page and the calendar labels. The strings are in `frontend/src/i18n/hi.json` and `es.json`.
+  - type: textarea
+    id: fixes
+    attributes:
+      label: What is wrong, unclear or unnatural? Please give the text you would use instead.
+    validations: {required: true}
+  - type: checkboxes
+    id: meaning
+    attributes:
+      label: Safety meaning
+      options:
+        - label: The fever rule, "call your care team now" and the emergency line are clear and correct.

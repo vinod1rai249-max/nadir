@@ -237,5 +237,6 @@
   "preview.not_set": "Not set (optional)",
   "preview.clinic": "After-hours clinic",
   "preview.add_number": "Add number",
-  "sources.review_note": "Not yet reviewed by a clinician. Typical windows come from the cited public sources. Spanish and Hindi are machine-translated and have not been checked by a native speaker; English is shown beneath them on the fever card and disclaimer."
+  "sources.review_note": "Not yet reviewed by a clinician. Typical windows come from the cited public sources. Spanish and Hindi are machine-translated and have not been checked by a native speaker; English is shown beneath them on the fever card and disclaimer.",
+  "sources.feedback": "Give feedback or review the wording (opens GitHub)"
 }

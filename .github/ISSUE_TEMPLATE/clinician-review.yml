@@ -1,0 +1,36 @@
+name: Clinician review (nurse, pharmacist, doctor)
+description: Check the nadir windows and the wording. Takes about 5 minutes.
+title: "Clinician review: "
+labels: ["clinical-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nadir is a planning and education aid. It does not predict blood counts. Please do not post any patient information.
+        Windows used (days after infusion, infusion day = day 0): AC 10-14, docetaxel 5-10, paclitaxel 9-13, other / not sure 7-12.
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Are these windows reasonable as "typical pattern" ranges for patient education?
+      options: [Yes, Mostly (details below), No (details below)]
+    validations: {required: true}
+  - type: dropdown
+    id: fever
+    attributes:
+      label: Is the fever wording right? (100.4°F / 38°C or higher, call your care team now)
+      options: [Yes, Needs a change (details below)]
+    validations: {required: true}
+  - type: textarea
+    id: wording
+    attributes:
+      label: Any sentence that sounds like a diagnosis, dose, prediction or a "safe" claim? Which regimens should be added next?
+  - type: input
+    id: who
+    attributes:
+      label: Role (for example "oncology nurse"). Leave blank to stay anonymous.
+  - type: checkboxes
+    id: quote
+    attributes:
+      label: Permission
+      options:
+        - label: You may quote this review, with my role, in the hackathon submission.

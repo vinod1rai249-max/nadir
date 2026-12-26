@@ -25,15 +25,25 @@ Reviewer name, role and date to show on the Sources screen (with permission): __
 
 FOLFOX, carboplatin/gemcitabine and CHOP currently fall under "Other / not sure" (7 to 12 days). A search on Dec 26, 2026 found no source that states a nadir day for them in a form we can cite (drug labels and trials give grade 3/4 rates and dose-delay rules, not a clear day range). They are left out on purpose, because an uncited window would break the project's own rule that every window carries its source. To add one: get a citable source or a clinician's confirmed range, then add a row to `regimens.yaml`, a `sources` entry in `configuration.yaml`, a `regimen.<id>` string in the three language files, and the id to `REGIMENS` in `frontend/src/features/Setup.tsx`.
 
-## 3. Message for a nurse or patient/caregiver quote
+## 3. Where reviews and feedback go
 
-> Hi [name], I'm a student building Nadir, a free planning tool for people on chemo: it shows which days of a cycle are likely lowest-immunity, overlays local flu/COVID/RSV levels and weather, and has a one-tap fever plan. It does not give medical advice. Could you try it for 5 minutes at [live link] (use the demo patient) and send me one or two sentences on whether it would be useful, and anything confusing or wrong? May I quote you, with your name and role, in my hackathon submission? Thank you.
+GitHub Issues is the channel: https://github.com/vinod1rai249-max/nadir/issues/new/choose. It has three forms: clinician review, translation review, tester feedback. The app's Sources screen and the README link to it. Send the matching message below by email, WhatsApp, LinkedIn or in person.
 
-## 4. Message for Hindi and Spanish review
+### 3a. Nurse, pharmacist or doctor
 
-> Hi [name], could you read the safety text in my app in [Hindi/Spanish]? The most important parts are the fever card and the disclaimer, then the setup page and the calendar labels. A list of strings is in `frontend/src/i18n/hi.json` (or `es.json`). Please mark anything that is wrong, unclear or unnatural. Thank you.
+> Hi [name], I'm a student building Nadir, a free planning tool for people on chemo. It shows which days of a cycle are likely lowest-immunity, overlays local flu/COVID/RSV levels and weather, and has a one-tap fever plan. It gives no medical advice. Could you spend 5 minutes checking the nadir windows and the fever wording? Demo: https://nadir-yax4.onrender.com/app/ (tap the demo patient). The form is here: https://github.com/vinod1rai249-max/nadir/issues/new/choose (choose Clinician review). May I quote your role, not your name, if you prefer? Thank you.
 
-Priority keys: `disclaimer.text`, `fever.*`, `setup.*`, `snap.*`, `preview.*`, `header.*`, `rating.*`.
+### 3b. Hindi or Spanish speaker
+
+> Hi [name], could you read the safety text in my app in [Hindi/Spanish]? Open https://nadir-yax4.onrender.com/app/ , switch the language (top right), and read the fever page (red button), the disclaimer and the Setup page. Tell me what is wrong or unnatural here: https://github.com/vinod1rai249-max/nadir/issues/new/choose (choose Translation review). Thank you.
+
+### 3c. Anyone (family, friends, classmates): tester feedback
+
+> Hi [name], I built a small app for a hackathon that helps people on chemo plan their days. Could you try it for 5 minutes (tap the demo patient) and answer 5 short questions? https://github.com/vinod1rai249-max/nadir/issues/new/choose (choose Tester feedback). No personal health information, please. Thank you.
+
+### 3d. Patient or caregiver (only if you know someone)
+
+> Hi [name], would you look at this planning tool and tell me whether it would help you or someone you care for, and what is confusing? Use the demo patient, not your own details: https://nadir-yax4.onrender.com/app/ . You can answer in the form (https://github.com/vinod1rai249-max/nadir/issues/new/choose, Tester feedback) or just by message. May I quote you by first name and role?
 
 ## 5. Devpost rules checklist
 
@@ -69,13 +79,9 @@ WHO data is generally offered under CC BY 4.0 with extra WHO terms, which requir
   - Spanish "Go" is "Adelante" (go ahead). Correct, but "Puedes ir" may read more naturally. Minor.
   - Everything else matched the English meaning.
 
-## 10. Post for the hackathon Discord or Devpost discussion
+## 10. Tester feedback (a substitute for clinician or patient quotes)
 
-> Hi all, I'm building Nadir for the Patient Experience & Support track: a free planner for chemo patients that shows which days of a cycle are likely lowest-immunity, overlays local flu/COVID/RSV levels and weather, and has a one-tap fever plan. It gives no medical advice. Is anyone here (or do you know someone) with a nursing, pharmacy or medical background who could look at it for 5 minutes? Live demo: https://nadir-yax4.onrender.com/app/ (tap the demo patient). I'd especially like a check on the nadir windows and the fever wording. Also looking for Hindi or Spanish speakers to read the fever card. Thank you!
-
-## 11. Tester feedback (a substitute for clinician or patient quotes)
-
-Ask 5 or more people (family, friends, classmates, Discord) to open the live link, tap the demo patient, and answer. Quote them as "tester feedback", never as clinicians or patients unless they are.
+Send message 3c to 5 or more people (family, friends, classmates). They open the live link, tap the demo patient and answer. Quote them as "tester feedback", never as clinicians or patients unless they are.
 
 > 1. In one sentence, what does this app do? (tests clarity)
 > 2. Which day would you pick for a family visit, and why? (tests the calendar)
@@ -83,4 +89,4 @@ Ask 5 or more people (family, friends, classmates, Discord) to open the live lin
 > 4. Anything confusing, missing or worrying?
 > 5. May I quote you by first name and role?
 
-Record the answers in a table in the README ("What testers said") once you have them.
+Answers arrive as GitHub issues. Copy the permitted quotes into a table in the README ("What testers said") once you have them.
